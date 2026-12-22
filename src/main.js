@@ -1,0 +1,37 @@
+(function () {
+  // Block page scroll, pinch zoom, double-tap zoom and long-press menus.
+  const stop = (e) => e.preventDefault();
+  document.addEventListener('touchmove', stop, { passive: false });
+  document.addEventListener('gesturestart', stop);
+  document.addEventListener('contextmenu', stop);
+  document.addEventListener('dblclick', stop);
+  document.addEventListener('selectstart', stop);
+
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'game',
+    backgroundColor: '#1e2a17',
+    banner: false,
+    scale: {
+      mode: Phaser.Scale.EXPAND,
+      autoCenter: Phaser.Scale.CENTER_BOTH,
+      width: 1280,
+      height: 720
+    },
+    input: { activePointers: 4 },
+    physics: { default: 'arcade', arcade: { debug: false } },
+    fps: { target: 60 },
+    scene: [SB.BootScene, SB.PlayScene]
+  });
+  SB.game = game;
+
+  // Pause while the tablet is held in portrait ("turn your tablet" is shown by CSS).
+  const portrait = window.matchMedia('(orientation: portrait)');
+  const check = () => {
+    if (portrait.matches) game.pause();
+    else game.resume();
+  };
+  if (portrait.addEventListener) portrait.addEventListener('change', check);
+  else if (portrait.addListener) portrait.addListener(check);
+  game.events.once('ready', check);
+})();

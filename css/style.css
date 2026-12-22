@@ -1,0 +1,49 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #1e2a17;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+#game { position: absolute; inset: 0; }
+#game canvas { display: block; touch-action: none; }
+
+#rotate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #2f5d2a;
+  color: #fff;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font: bold 8vw Impact, "Arial Black", sans-serif;
+  letter-spacing: 0.05em;
+}
+
+.rotate-icon {
+  width: 22vw;
+  height: 36vw;
+  border: 2vw solid #fff;
+  border-radius: 3vw;
+  animation: turn 2s ease-in-out infinite;
+}
+
+@keyframes turn {
+  0%, 20% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(-90deg); }
+}
+
+@media (orientation: portrait) {
+  #rotate { display: flex; }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Sawyer's Battalion",
+  "short_name": "Battalion",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1e2a17",
+  "theme_color": "#2f5d2a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
