@@ -1,5 +1,4 @@
-SB.PLAYER = {
-  texture: 'soldier_green',
+﻿SB.PLAYER = {
   speed: 260,       // pixels per second
   bodyRadius: 18,
   turnRate: 0.35,   // radians per frame the sprite turns toward its facing

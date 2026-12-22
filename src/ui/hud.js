@@ -1,4 +1,4 @@
-// In-play HUD: hearts, bonus-target counter, flag arrow, save status, version.
+﻿// In-play HUD: hearts, bonus-target counter, flag arrow, save status, version.
 SB.Hud = class {
   constructor(scene, maxHp, targetCount, saveOk, visits) {
     this.scene = scene;
@@ -8,7 +8,7 @@ SB.Hud = class {
     this.hearts = [];
     for (let i = 0; i < maxHp; i++) this.hearts.push(fixed(scene.add.image(40 + i * 50, 42, 'heart')));
 
-    this.targetIcon = fixed(scene.add.image(0, 44, 'target').setScale(0.75));
+    this.targetIcon = fixed(scene.add.image(0, 44, 'target_icon').setScale(0.75));
     this.targetText = fixed(scene.add.text(0, 44, '', {
       fontFamily: SB.FONT, fontSize: '48px', color: '#ffffff', stroke: '#000000', strokeThickness: 8
     }).setOrigin(0, 0.5));

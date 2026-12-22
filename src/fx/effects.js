@@ -72,18 +72,16 @@ SB.Effects = class {
 
   // Plastic soldier tips over away from the hit, clatters, then fades out.
   tipOver(sprite, dir, onDone) {
+    // `sprite` is anything standing with its origin at its feet (a soldier container or a target).
+    // It falls sideways the way the shot was travelling, bounces like plastic, then fades.
     const scene = this.scene;
-    const side = Math.random() < 0.5 ? -1 : 1;
-    const target = sprite.rotation + Phaser.Math.Angle.Wrap(dir - sprite.rotation) + side * 0.35;
-    sprite.setDepth(SB.DEPTH.down).setTint(0xdddddd);
+    const side = Math.cos(dir) >= 0 ? 1 : -1;
+    sprite.setDepth(SB.DEPTH.down + sprite.y / 10000);
     scene.tweens.add({
       targets: sprite,
-      rotation: target,
-      x: sprite.x + Math.cos(dir) * 18,
-      y: sprite.y + Math.sin(dir) * 18,
-      scaleX: 1.3,
-      scaleY: 0.85,
-      duration: 380,
+      angle: side * SB.rand(80, 95),
+      x: sprite.x + side * 8,
+      duration: 420,
       ease: 'Bounce.easeOut'
     });
     scene.tweens.add({

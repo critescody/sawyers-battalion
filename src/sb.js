@@ -1,7 +1,8 @@
-// Global namespace for the game. Every file adds to SB.
+﻿// Global namespace for the game. Every file adds to SB.
 window.SB = {
-  VERSION: '0.2.0',
+  VERSION: '0.3.0',
   FONT: 'Impact, "Arial Black", sans-serif',
-  DEPTH: { floor: 0, decor: 2, down: 5, unit: 10, prop: 12, bullet: 15, fx: 20, hud: 1000 },
+  // Soldiers stand, so they draw above the flat household objects; units sort by y (10..11.2).
+  DEPTH: { floor: 0, decor: 2, prop: 4, down: 5, unit: 10, bullet: 15, fx: 20, hud: 1000 },
   rand: (min, max) => min + Math.random() * (max - min)
 };

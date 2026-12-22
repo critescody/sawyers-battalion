@@ -1,4 +1,5 @@
-// All art is drawn here in code. Textures face right (angle 0 = east).
+﻿// All art is drawn here in code. Textures face right (angle 0 = east).
+// Soldiers are in art/soldier.js, household objects in art/props.js.
 SB.COLORS = {
   green: { main: 0x3f8f3a, dark: 0x2a6326, light: 0x8fe07f },
   tan:   { main: 0xc9a66b, dark: 0x9a7a45, light: 0xf5e0b0 }
@@ -17,25 +18,6 @@ SB.makeTextures = function (scene) {
     }
     return pts;
   }
-
-  // Plastic soldier on a round-cornered base, seen from above. 72x72, centre 36,36.
-  function soldier(key, c) {
-    g.fillStyle(0x000000, 0.25).fillRoundedRect(18, 19, 44, 44, 12);     // shadow
-    g.fillStyle(c.dark, 1).fillRoundedRect(14, 14, 44, 44, 12);          // base
-    g.fillStyle(c.main, 1).fillRoundedRect(17, 17, 38, 38, 10);
-    g.fillStyle(c.light, 0.35).fillRoundedRect(19, 18, 30, 8, 4);         // base shine
-    g.fillStyle(0x222222, 1).fillRect(36, 40, 30, 5);                     // rifle
-    g.fillStyle(c.dark, 1).fillEllipse(36, 36, 24, 38);                   // shoulders outline
-    g.fillStyle(c.main, 1).fillEllipse(36, 36, 20, 34);                   // shoulders
-    g.fillStyle(c.main, 1).fillEllipse(46, 42, 20, 9);                    // arm to rifle
-    g.fillStyle(c.light, 0.5).fillEllipse(33, 28, 9, 12);                 // shoulder shine
-    g.fillStyle(c.dark, 1).fillCircle(38, 36, 12);                        // helmet
-    g.fillStyle(c.main, 1).fillCircle(38, 36, 10);
-    g.fillStyle(0xffffff, 0.5).fillCircle(34, 32, 4);                     // helmet shine
-    done(key, 72, 72);
-  }
-  soldier('soldier_green', SB.COLORS.green);
-  soldier('soldier_tan', SB.COLORS.tan);
 
   // Player bullet: bright yellow streak.
   g.fillStyle(0xffe066, 1).fillRoundedRect(0, 1, 20, 6, 3);
@@ -99,14 +81,25 @@ SB.makeTextures = function (scene) {
     .fillRect(66, 88, 24, 8).fillRect(130, 88, 24, 8);
   done('fire_btn', 224, 224);
 
-  // Bonus target: bullseye on a round base.
-  g.fillStyle(0x000000, 0.25).fillCircle(36, 38, 30);
-  g.fillStyle(0x4a4a4a, 1).fillCircle(32, 32, 30);
-  [[26, 0xffffff], [21, 0xe53935], [15, 0xffffff], [9, 0xe53935], [4, 0xffffff]].forEach(([r, c]) => {
-    g.fillStyle(c, 1).fillCircle(32, 32, r);
-  });
-  done('target', 68, 68);
-
+  // Bonus target: flat bullseye icon (HUD, win screen)...
+  const bullseye = (cx, cy) => {
+    g.fillStyle(0x4a4a4a, 1).fillCircle(cx, cy, 30);
+    [[26, 0xffffff], [21, 0xe53935], [15, 0xffffff], [9, 0xe53935], [4, 0xffffff]].forEach(([r, c]) => {
+      g.fillStyle(c, 1).fillCircle(cx, cy, r);
+    });
+  };
+  bullseye(32, 32);
+  done('target_icon', 64, 64);
+  // ...and the standing one in the level. Ground point is (32, 84).
+  g.fillStyle(0x000000, 0.25).fillEllipse(36, 86, 48, 14);
+  g.fillStyle(0x3a3a3a, 1).fillEllipse(32, 84, 44, 14);
+  g.fillStyle(0x5a5a5a, 1).fillEllipse(32, 83, 38, 10);
+  g.fillStyle(0x6b4a2a, 1).fillRect(28, 50, 8, 34);
+  g.fillStyle(0x8a6a44, 1).fillRect(29, 50, 3, 34);
+  bullseye(32, 32);
+  g.fillStyle(0xffffff, 0.35).fillEllipse(22, 18, 14, 6);
+  done('target', 64, 92);
+  SB.TARGET_GROUND_Y = 84 / 92;
   // Hearts (health and pickups).
   const heart = (col, alpha) => {
     g.fillStyle(col, alpha).fillCircle(12, 13, 11).fillCircle(32, 13, 11).fillTriangle(1.5, 17, 42.5, 17, 22, 38);
@@ -118,17 +111,18 @@ SB.makeTextures = function (scene) {
   heart(0x000000, 0.45);
   done('heart_empty', 44, 40);
 
-  // Victory flag on a base.
-  g.fillStyle(0x000000, 0.25).fillRoundedRect(20, 76, 48, 48, 12);
-  g.fillStyle(SB.COLORS.green.dark, 1).fillRoundedRect(14, 70, 48, 48, 12);
-  g.fillStyle(SB.COLORS.green.main, 1).fillRoundedRect(18, 74, 40, 40, 10);
-  g.fillStyle(0x000000, 0.2).fillRect(44, 36, 84, 54);
-  g.fillStyle(0x2a6326, 1).fillPoints([{ x: 38, y: 22 }, { x: 122, y: 28 }, { x: 110, y: 52 }, { x: 124, y: 78 }, { x: 38, y: 74 }], true);
-  g.fillStyle(0x5fbf4a, 1).fillPoints([{ x: 38, y: 26 }, { x: 116, y: 31 }, { x: 105, y: 52 }, { x: 117, y: 74 }, { x: 38, y: 70 }], true);
-  g.fillStyle(0xffffff, 1).fillPoints(starPoints(70, 49, 5, 15, 6.5), true);
-  g.fillStyle(0xe0b040, 1).fillCircle(38, 94, 8);
-  g.fillStyle(0xffffff, 0.6).fillCircle(36, 92, 3);
-  done('flag', 130, 130);
+  // Victory flag on a pole with a plastic base. Ground point is (24, 158).
+  g.fillStyle(0x000000, 0.25).fillEllipse(30, 162, 52, 14);
+  g.fillStyle(SB.COLORS.green.dark, 1).fillEllipse(24, 158, 48, 18);
+  g.fillStyle(SB.COLORS.green.main, 1).fillEllipse(24, 157, 44, 14);
+  g.fillStyle(0xb08020, 1).fillRect(21, 14, 6, 144);
+  g.fillStyle(0xffe08a, 1).fillRect(22, 14, 2, 144);
+  g.fillStyle(0xe0b040, 1).fillCircle(24, 12, 6);
+  g.fillStyle(0x2a6326, 1).fillPoints([{ x: 27, y: 18 }, { x: 112, y: 26 }, { x: 99, y: 51 }, { x: 114, y: 80 }, { x: 27, y: 76 }], true);
+  g.fillStyle(0x5fbf4a, 1).fillPoints([{ x: 27, y: 22 }, { x: 106, y: 29 }, { x: 94, y: 51 }, { x: 107, y: 76 }, { x: 27, y: 72 }], true);
+  g.fillStyle(0xffffff, 1).fillPoints(starPoints(62, 49, 5, 15, 6.5), true);
+  done('flag', 120, 170);
+  SB.FLAG_GROUND = [24 / 120, 158 / 170];
 
   // Pulsing ring (flag marker) and edge arrow.
   g.lineStyle(10, 0xffffff, 1).strokeCircle(80, 80, 72);
@@ -146,5 +140,6 @@ SB.makeTextures = function (scene) {
   done('btn_next', 208, 208);
 
   g.destroy();
+  SB.makeSoldierTextures(scene);
   SB.makePropTextures(scene);
 };

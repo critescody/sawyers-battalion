@@ -31,7 +31,7 @@ SB.buildArena = function (scene, L) {
 
   const targets = scene.physics.add.staticGroup();
   for (const [x, y] of L.targets || []) {
-    const t = targets.create(x, y, 'target').setDepth(SB.DEPTH.unit);
+    const t = targets.create(x, y, 'target').setOrigin(0.5, SB.TARGET_GROUND_Y).setDepth(SB.DEPTH.unit + y / 1000);
     SB.fitStatic(scene, t, 'circle', 56, 56);
   }
 
@@ -44,8 +44,8 @@ SB.buildArena = function (scene, L) {
   }
 
   const [fx, fy] = L.flag;
-  const flagRing = scene.add.image(fx, fy, 'ring').setDepth(SB.DEPTH.decor).setVisible(false).setTint(0xffd400);
-  const flag = scene.physics.add.staticImage(fx, fy, 'flag').setDepth(SB.DEPTH.unit).setVisible(false);
+  const flagRing = scene.add.image(fx, fy, 'ring').setDepth(SB.DEPTH.prop).setVisible(false).setTint(0xffd400);
+  const flag = scene.physics.add.staticImage(fx, fy, 'flag').setOrigin(SB.FLAG_GROUND[0], SB.FLAG_GROUND[1]).setDepth(SB.DEPTH.unit + fy / 1000).setVisible(false);
   SB.fitStatic(scene, flag, 'circle', 100, 100); // PlayScene adds the overlap only once the flag appears
 
   return { props, targets, pickups, flag, flagRing };

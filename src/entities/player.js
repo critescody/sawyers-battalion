@@ -1,4 +1,5 @@
 // The green soldier. Shoots the way he faces, with slight aim assist.
+// `sprite` is an invisible physics body at his feet; `view` is what you see.
 SB.Player = class {
   constructor(scene, x, y, weapon) {
     const d = SB.PLAYER;
@@ -10,10 +11,12 @@ SB.Player = class {
     this.hp = d.maxHp;
     this.invulnUntil = 0;
     this.dead = false;
-    this.sprite = scene.physics.add.image(x, y, d.texture).setDepth(SB.DEPTH.unit);
+
+    this.sprite = scene.physics.add.image(x, y, 'base_green').setVisible(false);
     const r = d.bodyRadius;
-    this.sprite.body.setCircle(r, this.sprite.width / 2 - r, this.sprite.height / 2 - r);
+    this.sprite.body.setCircle(r, this.sprite.width / 2 - r, this.sprite.height * (SB.SOLDIER.baseCY / SB.SOLDIER.baseH) - r);
     this.sprite.setCollideWorldBounds(true);
+    this.view = new SB.SoldierView(scene, x, y, 'green');
   }
 
   update(time, c, targets) {
@@ -26,11 +29,16 @@ SB.Player = class {
     } else {
       s.body.setVelocity(0, 0);
     }
-    s.rotation = Phaser.Math.Angle.RotateTo(s.rotation, this.facing, d.turnRate);
+    this.view.setAim(Phaser.Math.Angle.RotateTo(this.view.aim, this.facing, d.turnRate));
 
     const w = this.weapon;
     const wait = c.pressed ? w.tapRate : w.fireRate;
     if ((c.pressed || c.firing) && time - this.lastShot >= wait) this.shoot(time, targets);
+  }
+
+  // Called after physics each frame so the picture never lags the body.
+  sync() {
+    if (!this.dead) this.view.sync(this.sprite.x, this.sprite.y);
   }
 
   aimAngle(targets) {
@@ -52,15 +60,12 @@ SB.Player = class {
 
   shoot(time, targets) {
     const w = this.weapon;
-    const s = this.sprite;
     const ang = this.aimAngle(targets);
-    s.rotation = ang;
-    // Rifle tip sits 30px forward and 7px to the right of centre.
-    const cos = Math.cos(ang), sin = Math.sin(ang);
-    const mx = s.x + cos * 30 - sin * 7;
-    const my = s.y + sin * 30 + cos * 7;
-    this.scene.playerBullets.fire(mx, my, ang, w.bulletSpeed, w.range, w.damage);
-    this.scene.fx.muzzleFlash(mx, my, ang);
+    this.view.sync(this.sprite.x, this.sprite.y);
+    this.view.setAim(ang);
+    const m = this.view.muzzle();
+    this.scene.playerBullets.fire(m.gx, m.gy, ang, w.bulletSpeed, w.range, w.damage);
+    this.scene.fx.muzzleFlash(m.x, m.y, ang);
     this.lastShot = time;
   }
 
@@ -68,13 +73,13 @@ SB.Player = class {
   hurt(fromAngle) {
     const time = this.scene.time.now;
     if (this.dead || time < this.invulnUntil) return false;
-    const s = this.sprite;
+    const v = this.view;
     this.hp = Math.max(0, this.hp - 1);
     this.invulnUntil = time + SB.PLAYER.invulnMs;
-    s.setTint(0xff7070);
+    v.setTint(0xff7070);
     this.scene.tweens.add({
-      targets: s, alpha: 0.35, duration: 90, yoyo: true, repeat: 3,
-      onComplete: () => { s.setAlpha(1); s.clearTint(); }
+      targets: v.c, alpha: 0.35, duration: 90, yoyo: true, repeat: 3,
+      onComplete: () => { v.c.setAlpha(1); v.clearTint(); }
     });
     this.scene.fx.shake(140, 0.008);
     if (this.hp === 0) this.die(fromAngle);
@@ -89,8 +94,8 @@ SB.Player = class {
     this.dead = true;
     this.sprite.body.setVelocity(0, 0);
     this.sprite.disableBody(false, false);
-    this.scene.tweens.killTweensOf(this.sprite);
-    this.sprite.setAlpha(1);
-    this.scene.fx.tipOver(this.sprite, fromAngle);
+    this.scene.tweens.killTweensOf(this.view.c);
+    this.view.c.setAlpha(1);
+    this.scene.fx.tipOver(this.view.c, fromAngle);
   }
 };

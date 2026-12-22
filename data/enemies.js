@@ -1,7 +1,7 @@
-// Times in ms, speeds in px/s.
+﻿// Times in ms, speeds in px/s.
 SB.ENEMIES = {
   rifleman: {
-    texture: 'soldier_tan',
+    colour: 'tan',
     hp: 1,
     speed: 70,
     bodyRadius: 18,

@@ -1,4 +1,4 @@
-// Celebration overlay: stars pop in one by one, then one tap goes to the next level.
+﻿// Celebration overlay: stars pop in one by one, then one tap goes to the next level.
 SB.WinScene = class extends Phaser.Scene {
   constructor() {
     super('Win');
@@ -27,7 +27,7 @@ SB.WinScene = class extends Phaser.Scene {
     });
 
     // Three stars, each with a small icon below showing what earns it.
-    const icons = ['flag', 'heart', 'target'];
+    const icons = ['flag', 'heart', 'target_icon'];
     const iconScale = [0.45, 0.9, 0.7];
     const gap = 210;
     this.add.graphics().fillStyle(0x10200d, 0.85).fillRoundedRect(w / 2 - 340, h * 0.45 - 120, 680, 300, 40)
