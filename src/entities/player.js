@@ -6,6 +6,10 @@ SB.Player = class {
     this.weapon = weapon;
     this.facing = 0;
     this.lastShot = -99999;
+    this.maxHp = d.maxHp;
+    this.hp = d.maxHp;
+    this.invulnUntil = 0;
+    this.dead = false;
     this.sprite = scene.physics.add.image(x, y, d.texture).setDepth(SB.DEPTH.unit);
     const r = d.bodyRadius;
     this.sprite.body.setCircle(r, this.sprite.width / 2 - r, this.sprite.height / 2 - r);
@@ -15,6 +19,7 @@ SB.Player = class {
   update(time, c, targets) {
     const d = SB.PLAYER;
     const s = this.sprite;
+    if (this.dead) return;
     if (c.x || c.y) {
       s.body.setVelocity(c.x * d.speed, c.y * d.speed);
       this.facing = Math.atan2(c.y, c.x);
@@ -59,10 +64,33 @@ SB.Player = class {
     this.lastShot = time;
   }
 
-  hurt() {
+  // Returns true if the hit landed.
+  hurt(fromAngle) {
+    const time = this.scene.time.now;
+    if (this.dead || time < this.invulnUntil) return false;
     const s = this.sprite;
+    this.hp = Math.max(0, this.hp - 1);
+    this.invulnUntil = time + SB.PLAYER.invulnMs;
     s.setTint(0xff7070);
-    this.scene.time.delayedCall(140, () => s.clearTint());
-    this.scene.fx.shake(120, 0.006);
+    this.scene.tweens.add({
+      targets: s, alpha: 0.35, duration: 90, yoyo: true, repeat: 3,
+      onComplete: () => { s.setAlpha(1); s.clearTint(); }
+    });
+    this.scene.fx.shake(140, 0.008);
+    if (this.hp === 0) this.die(fromAngle);
+    return true;
+  }
+
+  heal(n) {
+    this.hp = Math.min(this.maxHp, this.hp + n);
+  }
+
+  die(fromAngle) {
+    this.dead = true;
+    this.sprite.body.setVelocity(0, 0);
+    this.sprite.disableBody(false, false);
+    this.scene.tweens.killTweensOf(this.sprite);
+    this.sprite.setAlpha(1);
+    this.scene.fx.tipOver(this.sprite, fromAngle);
   }
 };

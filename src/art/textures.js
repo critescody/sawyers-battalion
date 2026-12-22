@@ -99,5 +99,52 @@ SB.makeTextures = function (scene) {
     .fillRect(66, 88, 24, 8).fillRect(130, 88, 24, 8);
   done('fire_btn', 224, 224);
 
+  // Bonus target: bullseye on a round base.
+  g.fillStyle(0x000000, 0.25).fillCircle(36, 38, 30);
+  g.fillStyle(0x4a4a4a, 1).fillCircle(32, 32, 30);
+  [[26, 0xffffff], [21, 0xe53935], [15, 0xffffff], [9, 0xe53935], [4, 0xffffff]].forEach(([r, c]) => {
+    g.fillStyle(c, 1).fillCircle(32, 32, r);
+  });
+  done('target', 68, 68);
+
+  // Hearts (health and pickups).
+  const heart = (col, alpha) => {
+    g.fillStyle(col, alpha).fillCircle(12, 13, 11).fillCircle(32, 13, 11).fillTriangle(1.5, 17, 42.5, 17, 22, 38);
+  };
+  heart(0x7a0f1d, 1);
+  g.fillStyle(0xff3b4f, 1).fillCircle(12, 13, 9).fillCircle(32, 13, 9).fillTriangle(4, 17, 40, 17, 22, 35);
+  g.fillStyle(0xffffff, 0.6).fillCircle(11, 10, 3.5);
+  done('heart', 44, 40);
+  heart(0x000000, 0.45);
+  done('heart_empty', 44, 40);
+
+  // Victory flag on a base.
+  g.fillStyle(0x000000, 0.25).fillRoundedRect(20, 76, 48, 48, 12);
+  g.fillStyle(SB.COLORS.green.dark, 1).fillRoundedRect(14, 70, 48, 48, 12);
+  g.fillStyle(SB.COLORS.green.main, 1).fillRoundedRect(18, 74, 40, 40, 10);
+  g.fillStyle(0x000000, 0.2).fillRect(44, 36, 84, 54);
+  g.fillStyle(0x2a6326, 1).fillPoints([{ x: 38, y: 22 }, { x: 122, y: 28 }, { x: 110, y: 52 }, { x: 124, y: 78 }, { x: 38, y: 74 }], true);
+  g.fillStyle(0x5fbf4a, 1).fillPoints([{ x: 38, y: 26 }, { x: 116, y: 31 }, { x: 105, y: 52 }, { x: 117, y: 74 }, { x: 38, y: 70 }], true);
+  g.fillStyle(0xffffff, 1).fillPoints(starPoints(70, 49, 5, 15, 6.5), true);
+  g.fillStyle(0xe0b040, 1).fillCircle(38, 94, 8);
+  g.fillStyle(0xffffff, 0.6).fillCircle(36, 92, 3);
+  done('flag', 130, 130);
+
+  // Pulsing ring (flag marker) and edge arrow.
+  g.lineStyle(10, 0xffffff, 1).strokeCircle(80, 80, 72);
+  done('ring', 160, 160);
+  g.fillStyle(0x000000, 1).fillTriangle(64, 32, 6, 2, 6, 62);
+  g.fillStyle(0xffd400, 1).fillTriangle(56, 32, 12, 10, 12, 54);
+  done('arrow', 66, 64);
+
+  // Big "next" play button.
+  g.fillStyle(0x000000, 0.3).fillCircle(104, 108, 96);
+  g.fillStyle(0x2a6326, 1).fillCircle(100, 100, 96);
+  g.fillStyle(0x4caf50, 1).fillCircle(100, 100, 84);
+  g.fillStyle(0xffffff, 0.25).fillEllipse(78, 64, 80, 40);
+  g.fillStyle(0xffffff, 1).fillTriangle(78, 52, 78, 148, 150, 100);
+  done('btn_next', 208, 208);
+
   g.destroy();
+  SB.makePropTextures(scene);
 };

@@ -1,0 +1,52 @@
+﻿// Builds a level's table, decor, cover, bonus targets, pickups and (hidden) flag from data.
+
+// Centres a static body on its image. Static bodies ignore setCircle offsets, so place them by hand.
+SB.fitStatic = function (scene, img, shape, w, h) {
+  const b = img.body;
+  if (shape === 'circle') b.setCircle(w / 2);
+  else b.setSize(w, h, false);
+  b.position.set(img.x - w / 2, img.y - h / 2);
+  b.updateCenter();
+  const tree = scene.physics.world.staticTree;
+  tree.remove(b);
+  tree.insert(b);
+};
+
+SB.buildArena = function (scene, L) {
+  scene.physics.world.setBounds(0, 0, L.width, L.height);
+  scene.add.tileSprite(0, 0, L.width, L.height, L.floor).setOrigin(0).setDepth(SB.DEPTH.floor);
+  scene.add.graphics().lineStyle(24, 0x6b4423, 1).strokeRect(0, 0, L.width, L.height).setDepth(SB.DEPTH.floor);
+
+  for (const d of L.decor || []) {
+    scene.add.image(d.x, d.y, 'decor_' + d.kind).setDepth(SB.DEPTH.decor);
+  }
+
+  const props = scene.physics.add.staticGroup();
+  for (const p of L.props || []) {
+    const def = SB.PROPS[p.kind];
+    const img = props.create(p.x, p.y, 'prop_' + p.kind).setDepth(SB.DEPTH.prop);
+    if (def.shape === 'circle') SB.fitStatic(scene, img, 'circle', def.r * 2, def.r * 2);
+    else SB.fitStatic(scene, img, 'rect', def.w, def.h);
+  }
+
+  const targets = scene.physics.add.staticGroup();
+  for (const [x, y] of L.targets || []) {
+    const t = targets.create(x, y, 'target').setDepth(SB.DEPTH.unit);
+    SB.fitStatic(scene, t, 'circle', 56, 56);
+  }
+
+  const pickups = scene.physics.add.staticGroup();
+  for (const p of L.pickups || []) {
+    const k = pickups.create(p.x, p.y, p.kind).setDepth(SB.DEPTH.unit).setScale(1.3);
+    k.kind = p.kind;
+    SB.fitStatic(scene, k, 'circle', 60, 60);
+    scene.tweens.add({ targets: k, scale: 1.55, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
+  const [fx, fy] = L.flag;
+  const flagRing = scene.add.image(fx, fy, 'ring').setDepth(SB.DEPTH.decor).setVisible(false).setTint(0xffd400);
+  const flag = scene.physics.add.staticImage(fx, fy, 'flag').setDepth(SB.DEPTH.unit).setVisible(false);
+  SB.fitStatic(scene, flag, 'circle', 100, 100); // PlayScene adds the overlap only once the flag appears
+
+  return { props, targets, pickups, flag, flagRing };
+};

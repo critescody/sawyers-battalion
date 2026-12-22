@@ -21,7 +21,7 @@
     input: { activePointers: 4 },
     physics: { default: 'arcade', arcade: { debug: false } },
     fps: { target: 60 },
-    scene: [SB.BootScene, SB.PlayScene]
+    scene: [SB.BootScene, SB.PlayScene, SB.WinScene]
   });
   SB.game = game;
 

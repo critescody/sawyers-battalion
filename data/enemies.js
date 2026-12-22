@@ -11,6 +11,7 @@ SB.ENEMIES = {
     bullet: 'ebullet',
     bulletSpeed: 260,    // slow and easy to see
     range: 560,
-    preferDist: 380
+    firstShotDelay: 1200, // grace time after reaching its post
+    strafe: 40            // how far it sidesteps around its post
   }
 };

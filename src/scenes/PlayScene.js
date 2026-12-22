@@ -4,93 +4,122 @@ SB.PlayScene = class extends Phaser.Scene {
   }
 
   init(data) {
-    this.level = SB.LEVELS[(data && data.level) || 'test'];
+    this.levelId = (data && data.level) || SB.LEVEL_ORDER[0];
+    this.level = SB.LEVELS[this.levelId];
   }
 
   create() {
     const L = this.level;
-    this.physics.world.setBounds(0, 0, L.width, L.height);
-    this.add.tileSprite(0, 0, L.width, L.height, L.floor).setOrigin(0).setDepth(SB.DEPTH.floor);
-    this.add.graphics().lineStyle(24, 0x6b4423, 1).strokeRect(0, 0, L.width, L.height).setDepth(SB.DEPTH.floor);
+    this.over = false;
+    this.flagUp = false;
 
-    // Save test: count visits and knockdowns across browser restarts.
     this.saveOk = SB.Save.available();
     this.save = SB.Save.load();
-    this.save.visits++;
-    SB.Save.write(this.save);
+    if (!SB.visitCounted) {
+      SB.visitCounted = true;
+      this.save.visits++;
+      SB.Save.write(this.save);
+    }
 
+    this.arena = SB.buildArena(this, L);
     this.fx = new SB.Effects(this);
     this.playerBullets = new SB.BulletPool(this, SB.WEAPONS.rifle.bullet, 40);
-    this.enemyBullets = new SB.BulletPool(this, SB.ENEMIES[L.enemy].bullet, 30);
-    this.player = new SB.Player(this, L.width / 2, L.height / 2, SB.WEAPONS.rifle);
+    this.enemyBullets = new SB.BulletPool(this, 'ebullet', 30);
+    this.player = new SB.Player(this, L.start[0], L.start[1], SB.WEAPONS.rifle);
     this.enemyGroup = this.physics.add.group();
     this.enemies = [];
+    this.targetsHit = 0;
+    this.targetTotal = (L.targets || []).length;
 
-    this.physics.add.overlap(this.playerBullets.group, this.enemyGroup, (a, b) => {
-      const bullet = a.isBullet ? a : b;
-      const es = a.isBullet ? b : a;
-      if (!bullet.active || !es.ctrl || !es.ctrl.alive) return;
-      const ang = bullet.rotation;
-      this.playerBullets.kill(bullet);
-      this.fx.burst(es.x, es.y, 6);
-      es.ctrl.hit(bullet.damage, ang);
-    });
-    this.physics.add.overlap(this.player.sprite, this.enemyBullets.group, (a, b) => {
-      const bullet = a.isBullet ? a : b;
-      if (!bullet.active) return;
-      this.enemyBullets.kill(bullet);
-      this.player.hurt();
-    });
-    this.physics.add.collider(this.player.sprite, this.enemyGroup);
-    this.physics.add.collider(this.enemyGroup, this.enemyGroup);
+    this.addCollisions();
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, L.width, L.height);
     cam.startFollow(this.player.sprite, true, 0.12, 0.12);
 
     this.controls = new SB.Controls(this);
-    this.makeHud();
+    this.hud = new SB.Hud(this, this.player.maxHp, this.targetTotal, this.saveOk, this.save.visits);
 
-    for (let i = 0; i < L.maxEnemies; i++) {
-      this.time.delayedCall(400 + i * 700, () => this.spawnEnemy());
-    }
+    this.fx.banner('GO!');
+    this.waveIndex = -1;
+    this.nextWave();
   }
 
-  makeHud() {
-    const style = {
-      fontFamily: SB.FONT, fontSize: '56px', color: '#ffffff', stroke: '#000000', strokeThickness: 8
-    };
-    const small = {
-      fontFamily: SB.FONT, fontSize: '22px', color: '#ffffff', stroke: '#000000', strokeThickness: 5
-    };
-    const fixed = (o) => o.setScrollFactor(0).setDepth(SB.DEPTH.hud);
-    this.hudStar = fixed(this.add.image(54, 54, 'star'));
-    this.hudCount = fixed(this.add.text(92, 54, String(this.save.knockdowns), style).setOrigin(0, 0.5));
-    this.hudSave = fixed(this.add.text(0, 20, '', small).setOrigin(1, 0));
-    this.hudSave.setText((this.saveOk ? 'SAVE OK' : 'SAVE BLOCKED') + '  visits ' + this.save.visits);
-    this.hudSave.setColor(this.saveOk ? '#9dff8a' : '#ff8a8a');
-    this.hudVer = fixed(this.add.text(0, 0, 'v' + SB.VERSION, small).setOrigin(1, 1).setAlpha(0.6));
+  addCollisions() {
+    const a = this.arena;
+    const bullet = (x, y) => (x.isBullet ? x : y);
+    const other = (x, y) => (x.isBullet ? y : x);
 
-    const layout = (w, h) => {
-      this.hudSave.setPosition(w - 20, 20);
-      this.hudVer.setPosition(w - 20, h - 8);
+    this.physics.add.collider(this.player.sprite, a.props);
+    this.physics.add.collider(this.enemyGroup, a.props);
+    this.physics.add.collider(this.player.sprite, this.enemyGroup);
+    this.physics.add.collider(this.enemyGroup, this.enemyGroup);
+
+    const blockBullet = (pool) => (x, y) => {
+      const b = bullet(x, y);
+      if (!b.active) return;
+      pool.kill(b);
+      this.fx.burst(b.x, b.y, 3);
     };
-    layout(this.scale.width, this.scale.height);
-    const onResize = (size) => layout(size.width, size.height);
-    this.scale.on('resize', onResize);
-    this.events.once('shutdown', () => this.scale.off('resize', onResize));
+    this.physics.add.overlap(this.playerBullets.group, a.props, blockBullet(this.playerBullets));
+    this.physics.add.overlap(this.enemyBullets.group, a.props, blockBullet(this.enemyBullets));
+
+    this.physics.add.overlap(this.playerBullets.group, this.enemyGroup, (x, y) => {
+      const b = bullet(x, y), es = other(x, y);
+      if (!b.active || !es.ctrl || !es.ctrl.alive) return;
+      this.playerBullets.kill(b);
+      this.fx.burst(es.x, es.y, 6);
+      es.ctrl.hit(b.damage, b.rotation);
+    });
+
+    this.physics.add.overlap(this.playerBullets.group, a.targets, (x, y) => {
+      const b = bullet(x, y), t = other(x, y);
+      if (!b.active || t.hit) return;
+      this.playerBullets.kill(b);
+      this.hitTarget(t);
+    });
+
+    this.physics.add.overlap(this.player.sprite, this.enemyBullets.group, (x, y) => {
+      const b = bullet(x, y);
+      if (!b.active) return;
+      this.enemyBullets.kill(b);
+      if (this.over) return;
+      if (this.player.hurt(b.rotation)) {
+        this.hud.setHp(this.player.hp);
+        if (this.player.dead) this.lose();
+      }
+    });
+
+    this.physics.add.overlap(this.player.sprite, a.pickups, (x, y) => {
+      const k = x === this.player.sprite ? y : x;
+      if (!k.active || this.player.dead) return;
+      k.disableBody(true, true);
+      if (k.kind === 'heart') {
+        this.player.heal(1);
+        this.hud.setHp(this.player.hp);
+      }
+      this.fx.burst(k.x, k.y, 16);
+      this.fx.popStar(k.x, k.y - 20);
+    });
   }
 
-  spawnEnemy() {
-    const L = this.level;
-    const p = this.player.sprite;
-    let x = 0, y = 0;
-    for (let i = 0; i < 20; i++) {
-      x = SB.rand(80, L.width - 80);
-      y = SB.rand(80, L.height - 80);
-      if (Phaser.Math.Distance.Between(x, y, p.x, p.y) >= L.spawnMinDist) break;
+  // ----- waves -----
+  nextWave() {
+    this.waveIndex++;
+    const waves = this.level.waves;
+    if (this.waveIndex >= waves.length) {
+      this.showFlag();
+      return;
     }
-    this.enemies.push(new SB.Enemy(this, L.enemy, x, y));
+    const wave = waves[this.waveIndex];
+    this.waveLeft = wave.enemies.length;
+    this.time.delayedCall(wave.delay || 1000, () => {
+      wave.enemies.forEach((e, i) => {
+        this.time.delayedCall(i * 350, () => {
+          if (!this.over) this.enemies.push(new SB.Enemy(this, e.type, e.from, e.to));
+        });
+      });
+    });
   }
 
   onEnemyDown(enemy) {
@@ -99,24 +128,81 @@ SB.PlayScene = class extends Phaser.Scene {
     this.fx.burst(s.x, s.y, 24);
     this.fx.popStar(s.x, s.y - 20);
     this.fx.shake(90, 0.004);
-
     this.save.knockdowns++;
     SB.Save.write(this.save);
-    this.hudCount.setText(String(this.save.knockdowns));
-    this.tweens.killTweensOf([this.hudStar, this.hudCount]);
-    this.hudStar.setScale(1);
-    this.hudCount.setScale(1);
-    this.tweens.add({ targets: [this.hudStar, this.hudCount], scale: 1.35, duration: 120, yoyo: true });
 
-    this.time.delayedCall(this.level.spawnDelay, () => this.spawnEnemy());
+    this.waveLeft--;
+    if (this.waveLeft === 0 && !this.over) {
+      if (this.waveIndex < this.level.waves.length - 1) this.fx.banner('WAVE CLEAR!');
+      const p = this.player.sprite;
+      this.fx.burst(p.x, p.y, 40);
+      this.nextWave();
+    }
+  }
+
+  hitTarget(t) {
+    t.hit = true;
+    t.disableBody(false, false);
+    this.targetsHit++;
+    this.hud.setTargets(this.targetsHit);
+    this.fx.burst(t.x, t.y, 30);
+    this.fx.popStar(t.x, t.y - 20);
+    this.tweens.add({
+      targets: t, angle: 720, scale: 0, duration: 600, ease: 'Back.easeIn',
+      onComplete: () => t.setVisible(false)
+    });
+    if (this.targetsHit === this.targetTotal) this.fx.banner('ALL TARGETS!', '#ff8cf0');
+  }
+
+  showFlag() {
+    const { flag, flagRing } = this.arena;
+    this.fx.banner('GET THE FLAG!', '#7cff6b');
+    flag.setVisible(true).setScale(0);
+    this.tweens.add({ targets: flag, scale: 1, duration: 500, ease: 'Back.easeOut' });
+    flagRing.setVisible(true);
+    this.tweens.add({ targets: flagRing, scale: { from: 0.6, to: 1.2 }, alpha: { from: 1, to: 0.2 }, duration: 800, repeat: -1 });
+    this.fx.burst(flag.x, flag.y, 40);
+    this.flagUp = true;
+    this.physics.add.overlap(this.player.sprite, flag, () => this.win());
+  }
+
+  // ----- end of level -----
+  win() {
+    if (this.over || this.player.dead) return;
+    this.over = true;
+    const stars = 1
+      + (this.player.hp >= this.player.maxHp / 2 ? 1 : 0)
+      + (this.targetsHit === this.targetTotal ? 1 : 0);
+    const best = SB.Save.recordStars(this.save, this.levelId, stars);
+    this.player.sprite.body.setVelocity(0, 0);
+    this.fx.burst(this.player.sprite.x, this.player.sprite.y, 60);
+    this.time.delayedCall(400, () => {
+      this.scene.pause();
+      this.scene.launch('Win', {
+        level: this.levelId,
+        stars,
+        got: [true, this.player.hp >= this.player.maxHp / 2, this.targetsHit === this.targetTotal],
+        best
+      });
+    });
+  }
+
+  lose() {
+    this.over = true;
+    this.time.delayedCall(1100, () => this.scene.restart({ level: this.levelId }));
   }
 
   update(time) {
     const c = this.controls.read();
-    const targets = this.enemies.map((e) => e.sprite);
-    this.player.update(time, c, targets);
+    const targets = this.enemies.map((e) => e.sprite).concat(
+      this.arena.targets.getChildren().filter((t) => !t.hit)
+    );
+    if (!this.over) this.player.update(time, c, targets);
+    else this.player.sprite.body.setVelocity(0, 0);
     for (const e of this.enemies) e.update(time, this.player);
     this.playerBullets.update(time);
     this.enemyBullets.update(time);
+    const f = this.arena.flag;
+    this.hud.pointAt(this.flagUp && !this.over ? f.x : null, f.y);
   }
 };

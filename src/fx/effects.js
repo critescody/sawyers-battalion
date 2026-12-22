@@ -52,6 +52,20 @@ SB.Effects = class {
     this.confetti.explode(n, x, y);
   }
 
+  // Big centred word that pops in and fades ("GO!", "WAVE CLEAR!").
+  banner(text, color) {
+    const scene = this.scene;
+    const t = scene.add.text(scene.scale.width / 2, scene.scale.height * 0.36, text, {
+      fontFamily: SB.FONT, fontSize: '110px', color: color || '#ffd400',
+      stroke: '#000000', strokeThickness: 14
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(SB.DEPTH.hud + 5).setScale(0.2);
+    scene.tweens.add({ targets: t, scale: 1, duration: 350, ease: 'Back.easeOut' });
+    scene.tweens.add({
+      targets: t, alpha: 0, y: t.y - 40, delay: 1000, duration: 400,
+      onComplete: () => t.destroy()
+    });
+  }
+
   shake(duration, intensity) {
     this.scene.cameras.main.shake(duration, intensity);
   }

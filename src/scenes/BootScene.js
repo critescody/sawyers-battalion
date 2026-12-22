@@ -5,6 +5,6 @@ SB.BootScene = class extends Phaser.Scene {
 
   create() {
     SB.makeTextures(this);
-    this.scene.start('Play', { level: 'test' });
+    this.scene.start('Play', { level: SB.LEVEL_ORDER[0] });
   }
 };
