@@ -1,4 +1,4 @@
-// Tan soldier driven by its data entry in SB.ENEMIES.
+﻿// Tan soldier driven by its data entry in SB.ENEMIES.
 // States: enter (run from cover to post) -> hold (sidestep near post, or advance if the
 // player is far) -> aim (clear pause with "!") -> fire -> hold ...
 // `sprite` is an invisible physics body at the feet; `view` is what you see.
@@ -20,7 +20,7 @@ SB.Enemy = class {
     s.ctrl = this;
     this.sprite = s;
 
-    this.view = new SB.SoldierView(scene, s.x, s.y, d.colour);
+    this.view = new SB.SoldierView(scene, s.x, s.y, d.colour, { weapon: d.weapon || 'rifle' });
     this.view.setAim(Math.PI);
     this.alert = scene.add.image(s.x, s.y, 'alert').setDepth(SB.DEPTH.fx).setVisible(false);
 

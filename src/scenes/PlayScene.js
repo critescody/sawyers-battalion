@@ -13,19 +13,18 @@
     this.over = false;
     this.flagUp = false;
 
-    this.saveOk = SB.Save.available();
     this.save = SB.Save.load();
-    if (!SB.visitCounted) {
-      SB.visitCounted = true;
-      this.save.visits++;
-      SB.Save.write(this.save);
-    }
+    this.weapon = SB.WEAPONS[this.save.weapon];
 
     this.arena = SB.buildArena(this, L);
     this.fx = new SB.Effects(this);
-    this.playerBullets = new SB.BulletPool(this, SB.WEAPONS.rifle.bullet, 40);
+    const w = this.weapon;
+    this.playerBullets = new SB.BulletPool(this, w.bullet, w.pool, {
+      flame: w.kind === 'flame',
+      onExpire: w.kind === 'rocket' ? (b) => this.explode(b.body.center.x, b.body.center.y, w.blast) : null
+    });
     this.enemyBullets = new SB.BulletPool(this, 'ebullet', 30);
-    this.player = new SB.Player(this, L.start[0], L.start[1], SB.WEAPONS.rifle);
+    this.player = new SB.Player(this, L.start[0], L.start[1], this.save.weapon, SB.Progress.rank(this.save));
     this.enemyGroup = this.physics.add.group();
     this.enemies = [];
     this.targetsHit = 0;
@@ -42,7 +41,11 @@
     cam.startFollow(this.player.sprite, true, 0.12, 0.12);
 
     this.controls = new SB.Controls(this);
-    this.hud = new SB.Hud(this, this.player.maxHp, this.targetTotal, this.saveOk, this.save.visits);
+    this.hud = new SB.Hud(this, this.player.maxHp, this.targetTotal, () => this.pause());
+    if (this.input.keyboard) {
+      this.input.keyboard.on('keydown-ESC', () => this.pause());
+      this.input.keyboard.on('keydown-P', () => this.pause());
+    }
 
     this.fx.banner('GO!');
     this.waveIndex = -1;
@@ -59,28 +62,41 @@
     this.physics.add.collider(this.player.sprite, this.enemyGroup);
     this.physics.add.collider(this.enemyGroup, this.enemyGroup);
 
-    const blockBullet = (pool) => (x, y) => {
+    const w = this.weapon;
+    // A player shot ends: rockets blow up, flames just vanish, bullets leave a small puff.
+    const endShot = (b) => {
+      this.playerBullets.kill(b);
+      if (w.kind === 'rocket') this.explode(b.body.center.x, b.body.center.y, w.blast);
+      else if (w.kind === 'bullet') this.fx.burst(b.x, b.y, 3);
+    };
+    this.physics.add.overlap(this.playerBullets.group, a.props, (x, y) => {
+      const b = bullet(x, y);
+      if (b.active) endShot(b);
+    });
+    this.physics.add.overlap(this.enemyBullets.group, a.props, (x, y) => {
       const b = bullet(x, y);
       if (!b.active) return;
-      pool.kill(b);
+      this.enemyBullets.kill(b);
       this.fx.burst(b.x, b.y, 3);
-    };
-    this.physics.add.overlap(this.playerBullets.group, a.props, blockBullet(this.playerBullets));
-    this.physics.add.overlap(this.enemyBullets.group, a.props, blockBullet(this.enemyBullets));
+    });
 
     this.physics.add.overlap(this.playerBullets.group, this.enemyGroup, (x, y) => {
       const b = bullet(x, y), es = other(x, y);
       if (!b.active || !es.ctrl || !es.ctrl.alive) return;
-      this.playerBullets.kill(b);
-      this.fx.burst(es.x, es.y - 40, 6);
-      es.ctrl.hit(b.damage, b.rotation);
+      const ang = b.rotation;
+      endShot(b);
+      if (es.ctrl.alive) {
+        this.fx.burst(es.x, es.y - 40, 6);
+        es.ctrl.hit(b.damage, ang);
+      }
     });
 
     this.physics.add.overlap(this.playerBullets.group, a.targets, (x, y) => {
       const b = bullet(x, y), t = other(x, y);
       if (!b.active || t.hit) return;
-      this.playerBullets.kill(b);
-      this.hitTarget(t, b.rotation);
+      const ang = b.rotation;
+      endShot(b);
+      if (!t.hit) this.hitTarget(t, ang);
     });
 
     this.physics.add.overlap(this.player.sprite, this.enemyBullets.group, (x, y) => {
@@ -155,9 +171,28 @@
     if (this.targetsHit === this.targetTotal) this.fx.banner('ALL TARGETS!', '#ff8cf0');
   }
 
+  // Knocks over every enemy and bonus target within `r` of a ground point. Never hurts the player.
+  explode(x, y, r) {
+    this.fx.explosion(x, y, r);
+    for (const e of this.enemies.slice()) {
+      const s = e.sprite;
+      if (e.alive && Phaser.Math.Distance.Between(x, y, s.x, s.y) <= r) e.hit(99, Math.atan2(s.y - y, s.x - x));
+    }
+    for (const t of this.arena.targets.getChildren().slice()) {
+      if (!t.hit && Phaser.Math.Distance.Between(x, y, t.x, t.y) <= r) this.hitTarget(t, Math.atan2(t.y - y, t.x - x));
+    }
+  }
+
   syncViews() {
     this.player.sync();
     for (const e of this.enemies) e.sync();
+  }
+
+  pause() {
+    if (this.over || !this.scene.isActive()) return;
+    this.controls.reset();
+    this.scene.pause();
+    this.scene.launch('Pause', { level: this.levelId });
   }
   showFlag() {
     const { flag, flagRing } = this.arena;
@@ -178,16 +213,26 @@
     const stars = 1
       + (this.player.hp >= this.player.maxHp / 2 ? 1 : 0)
       + (this.targetsHit === this.targetTotal ? 1 : 0);
-    const best = SB.Save.recordStars(this.save, this.levelId, stars);
+    // Work out what this win unlocked, then save.
+    const save = this.save;
+    const weaponsBefore = SB.Progress.unlockedWeapons(save);
+    SB.Save.recordStars(save, this.levelId, stars);
+    const newWeapons = SB.Progress.unlockedWeapons(save).filter((id) => !weaponsBefore.includes(id));
+    if (newWeapons.length) save.weapon = newWeapons[newWeapons.length - 1];   // try the new toy right away
+    const rankI = SB.Progress.rankIndex(save);
+    const promoted = rankI > save.rankSeen ? rankI : -1;
+    save.rankSeen = Math.max(save.rankSeen, rankI);
+    SB.Save.write(save);
+
     this.player.sprite.body.setVelocity(0, 0);
     this.fx.burst(this.player.sprite.x, this.player.sprite.y, 60);
     this.time.delayedCall(400, () => {
       this.scene.pause();
       this.scene.launch('Win', {
         level: this.levelId,
-        stars,
         got: [true, this.player.hp >= this.player.maxHp / 2, this.targetsHit === this.targetTotal],
-        best
+        newWeapons,
+        promoted
       });
     });
   }

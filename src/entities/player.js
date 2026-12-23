@@ -1,22 +1,22 @@
 // The green soldier. Shoots the way he faces, with slight aim assist.
 // `sprite` is an invisible physics body at his feet; `view` is what you see.
 SB.Player = class {
-  constructor(scene, x, y, weapon) {
+  constructor(scene, x, y, weaponId, rank) {
     const d = SB.PLAYER;
     this.scene = scene;
-    this.weapon = weapon;
+    this.weapon = SB.WEAPONS[weaponId];
     this.facing = 0;
     this.lastShot = -99999;
-    this.maxHp = d.maxHp;
-    this.hp = d.maxHp;
+    this.maxHp = rank.hp;
+    this.hp = rank.hp;
     this.invulnUntil = 0;
     this.dead = false;
 
     this.sprite = scene.physics.add.image(x, y, 'base_green').setVisible(false);
     const r = d.bodyRadius;
-    this.sprite.body.setCircle(r, this.sprite.width / 2 - r, this.sprite.height * (SB.SOLDIER.baseCY / SB.SOLDIER.baseH) - r);
+    this.sprite.body.setCircle(r, this.sprite.width / 2 - r, this.sprite.height / 2 - r);
     this.sprite.setCollideWorldBounds(true);
-    this.view = new SB.SoldierView(scene, x, y, 'green');
+    this.view = new SB.SoldierView(scene, x, y, 'green', { weapon: weaponId, hat: rank.hat });
   }
 
   update(time, c, targets) {
@@ -64,8 +64,17 @@ SB.Player = class {
     this.view.sync(this.sprite.x, this.sprite.y);
     this.view.setAim(ang);
     const m = this.view.muzzle();
-    this.scene.playerBullets.fire(m.gx, m.gy, ang, w.bulletSpeed, w.range, w.damage);
-    this.scene.fx.muzzleFlash(m.x, m.y, ang);
+    const pool = this.scene.playerBullets;
+    if (w.kind === 'flame') {
+      for (let i = 0; i < w.perShot; i++) {
+        const a = ang + SB.rand(-w.spread, w.spread);
+        pool.fire(m.gx, m.gy, a, w.bulletSpeed * SB.rand(0.8, 1.1), w.range, w.damage, Phaser.Utils.Array.GetRandom(w.tints));
+      }
+    } else {
+      pool.fire(m.gx, m.gy, ang, w.bulletSpeed, w.range, w.damage);
+      this.scene.fx.muzzleFlash(m.x, m.y, ang);
+      if (w.kind === 'rocket') this.scene.fx.shake(80, 0.004);
+    }
     this.lastShot = time;
   }
 

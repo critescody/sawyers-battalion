@@ -66,6 +66,18 @@ SB.Effects = class {
     });
   }
 
+  // Bazooka blast: flash ring, lots of confetti, a bigger shake. (x, y) is the ground point.
+  explosion(x, y, radius) {
+    const scene = this.scene;
+    const img = scene.add.image(x, y - 20, 'blast').setDepth(SB.DEPTH.fx).setScale(0.2);
+    scene.tweens.add({
+      targets: img, scale: (radius * 2) / 128, alpha: { from: 1, to: 0 }, duration: 380, ease: 'Cubic.easeOut',
+      onComplete: () => img.destroy()
+    });
+    this.burst(x, y - 20, 40);
+    this.shake(220, 0.012);
+  }
+
   shake(duration, intensity) {
     this.scene.cameras.main.shake(duration, intensity);
   }

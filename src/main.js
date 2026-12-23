@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   // Block page scroll, pinch zoom, double-tap zoom and long-press menus.
   const stop = (e) => e.preventDefault();
   document.addEventListener('touchmove', stop, { passive: false });
@@ -21,7 +21,7 @@
     input: { activePointers: 4 },
     physics: { default: 'arcade', arcade: { debug: false } },
     fps: { target: 60 },
-    scene: [SB.BootScene, SB.PlayScene, SB.WinScene]
+    scene: [SB.BootScene, SB.TitleScene, SB.MapScene, SB.BarracksScene, SB.PlayScene, SB.PauseScene, SB.WinScene]
   });
   SB.game = game;
 

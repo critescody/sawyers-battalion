@@ -141,5 +141,6 @@ SB.makeTextures = function (scene) {
 
   g.destroy();
   SB.makeSoldierTextures(scene);
+  SB.makeUiTextures(scene);
   SB.makePropTextures(scene);
 };

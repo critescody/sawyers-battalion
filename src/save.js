@@ -3,7 +3,7 @@ SB.Save = (function () {
   const KEY = 'sawyers-battalion-save';
 
   function defaults() {
-    return { version: 1, knockdowns: 0, visits: 0, levels: {} };
+    return { version: 1, knockdowns: 0, levels: {}, weapon: 'rifle', rankSeen: 0, sound: true };
   }
 
   function num(v, max) {
@@ -14,29 +14,21 @@ SB.Save = (function () {
     const out = defaults();
     if (!d || typeof d !== 'object') return out;
     out.knockdowns = num(d.knockdowns, 1e9);
-    out.visits = num(d.visits, 1e9);
     if (d.levels && typeof d.levels === 'object') {
-      for (const id in d.levels) {
-        if (!SB.LEVELS[id]) continue;
+      for (const id of SB.LEVEL_ORDER) {
         const l = d.levels[id];
-        out.levels[id] = { stars: num(l && l.stars, 3) };
+        if (l && typeof l === 'object') out.levels[id] = { stars: num(l.stars, 3) };
       }
     }
+    if (typeof d.weapon === 'string' && SB.WEAPONS[d.weapon]) out.weapon = d.weapon;
+    out.rankSeen = num(d.rankSeen, SB.RANKS.length - 1);
+    if (typeof d.sound === 'boolean') out.sound = d.sound;
+    // A weapon that isn't unlocked (e.g. after a hand-edited save) falls back to the rifle.
+    if (!SB.Progress.weaponUnlocked(out, out.weapon)) out.weapon = 'rifle';
     return out;
   }
 
   return {
-    available() {
-      try {
-        const k = '__sb_test';
-        localStorage.setItem(k, '1');
-        const ok = localStorage.getItem(k) === '1';
-        localStorage.removeItem(k);
-        return ok;
-      } catch (e) {
-        return false;
-      }
-    },
     load() {
       try {
         const raw = localStorage.getItem(KEY);
@@ -53,13 +45,51 @@ SB.Save = (function () {
         return false;
       }
     },
-    // Keeps the best star score for a level. Returns true if it improved.
+    reset() {
+      try { localStorage.removeItem(KEY); } catch (e) { /* nothing to do */ }
+    },
+    // Keeps the best star score for a level.
     recordStars(data, levelId, stars) {
       const prev = (data.levels[levelId] && data.levels[levelId].stars) || 0;
-      if (stars <= prev) return false;
-      data.levels[levelId] = { stars };
+      if (stars > prev) data.levels[levelId] = { stars };
       this.write(data);
-      return true;
     }
   };
 })();
+
+// Rules derived from a save: stars, unlocks, rank.
+SB.Progress = {
+  totalStars(save) {
+    let n = 0;
+    for (const id in save.levels) n += save.levels[id].stars;
+    return n;
+  },
+  levelsDone(save) {
+    return Object.values(save.levels).filter((l) => l.stars > 0).length;
+  },
+  rankIndex(save) {
+    const done = this.levelsDone(save);
+    let r = 0;
+    SB.RANKS.forEach((rank, i) => { if (done >= rank.levels) r = i; });
+    return r;
+  },
+  rank(save) {
+    return SB.RANKS[this.rankIndex(save)];
+  },
+  weaponUnlocked(save, id) {
+    return this.totalStars(save) >= SB.WEAPONS[id].unlockStars;
+  },
+  unlockedWeapons(save) {
+    return SB.WEAPON_ORDER.filter((id) => this.weaponUnlocked(save, id));
+  },
+  levelBuilt(id) {
+    return !!SB.LEVELS[id];
+  },
+  levelUnlocked(save, id) {
+    const i = SB.LEVEL_ORDER.indexOf(id);
+    if (i < 0 || !this.levelBuilt(id)) return false;
+    if (i === 0) return true;
+    const prev = save.levels[SB.LEVEL_ORDER[i - 1]];
+    return !!(prev && prev.stars > 0);
+  }
+};

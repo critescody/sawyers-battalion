@@ -1,6 +1,6 @@
-﻿// In-play HUD: hearts, bonus-target counter, flag arrow, save status, version.
+﻿// In-play HUD: hearts, bonus-target counter, flag arrow, pause button, version.
 SB.Hud = class {
-  constructor(scene, maxHp, targetCount, saveOk, visits) {
+  constructor(scene, maxHp, targetCount, onPause) {
     this.scene = scene;
     const fixed = (o) => o.setScrollFactor(0).setDepth(SB.DEPTH.hud);
     const small = { fontFamily: SB.FONT, fontSize: '22px', color: '#ffffff', stroke: '#000000', strokeThickness: 5 };
@@ -15,8 +15,8 @@ SB.Hud = class {
     this.targetCount = targetCount;
     this.setTargets(0);
 
-    this.save = fixed(scene.add.text(0, 0, (saveOk ? 'SAVE OK' : 'SAVE BLOCKED') + '  visits ' + visits, small).setOrigin(1, 0));
-    this.save.setColor(saveOk ? '#9dff8a' : '#ff8a8a');
+    this.pauseBtn = new SB.Button(scene, 0, 0, { icon: 'icon_pause', size: 84, color: 0x5d6d7e, onTap: onPause })
+      .setScrollFactor(0).setDepth(SB.DEPTH.hud + 2);
     this.ver = fixed(scene.add.text(0, 0, 'v' + SB.VERSION, small).setOrigin(1, 1).setAlpha(0.6));
 
     this.arrow = fixed(scene.add.image(0, 0, 'arrow').setVisible(false));
@@ -32,7 +32,7 @@ SB.Hud = class {
     const tx = 40 + this.hearts.length * 50 + 30;
     this.targetIcon.setX(tx);
     this.targetText.setX(tx + 34);
-    this.save.setPosition(w - 20, 20);
+    this.pauseBtn.setPosition(w - 56, 52);
     this.ver.setPosition(w - 20, h - 8);
   }
 

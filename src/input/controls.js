@@ -1,4 +1,4 @@
-// Combines touch (joystick + FIRE, multi-touch) and keyboard (WASD/arrows + Space/J).
+﻿// Combines touch (joystick + FIRE, multi-touch) and keyboard (WASD/arrows + Space/J).
 SB.Controls = class {
   constructor(scene) {
     this.scene = scene;
@@ -10,7 +10,8 @@ SB.Controls = class {
       : null;
 
     const input = scene.input;
-    input.on('pointerdown', (p) => {
+    input.on('pointerdown', (p, over) => {
+      if (over && over.length) return;          // touched a button (e.g. pause), not the play area
       if (p.x < scene.scale.width * 0.5) this.joy.down(p);
       else this.fire.down(p);
     });

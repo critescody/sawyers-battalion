@@ -1,9 +1,11 @@
-// Pooled bullets. When the pool is full, extra shots are skipped rather than allocated.
-// A bullet's physics body travels along the ground; its picture is drawn SB.GUN_HEIGHT higher,
-// at rifle height. fire() takes the ground point.
+// Pooled projectiles. When the pool is full, extra shots are skipped rather than allocated.
+// A projectile's physics body travels along the ground; its picture is drawn SB.GUN_HEIGHT higher,
+// at weapon height. fire() takes the ground point.
+// opts: { flame: true } spins and grows pieces; onExpire(b) runs when one reaches the end of its range.
 SB.BulletPool = class {
-  constructor(scene, key, max) {
+  constructor(scene, key, max, opts) {
     this.scene = scene;
+    this.opts = opts || {};
     this.group = scene.physics.add.group({
       classType: Phaser.Physics.Arcade.Image,
       defaultKey: key,
@@ -11,7 +13,7 @@ SB.BulletPool = class {
     });
   }
 
-  fire(gx, gy, angle, speed, range, damage) {
+  fire(gx, gy, angle, speed, range, damage, tint) {
     const h = SB.GUN_HEIGHT;
     const b = this.group.get(gx, gy - h);
     if (!b) return null;
@@ -22,10 +24,12 @@ SB.BulletPool = class {
       b.body.setCircle(r, b.width / 2 - r, b.height / 2 - r + h);
     }
     b.enableBody(true, gx, gy - h, true, true);
-    b.setRotation(angle);
+    b.setRotation(angle).setScale(1).setAlpha(1);
+    if (tint !== undefined) b.setTint(tint);
     this.scene.physics.velocityFromRotation(angle, speed, b.body.velocity);
     b.damage = damage;
-    b.dieAt = this.scene.time.now + (range / speed) * 1000;
+    b.born = this.scene.time.now;
+    b.life = (range / speed) * 1000;
     return b;
   }
 
@@ -36,9 +40,22 @@ SB.BulletPool = class {
   update(time) {
     const bounds = this.scene.physics.world.bounds;
     const list = this.group.getChildren();
+    const flame = this.opts.flame;
     for (let i = 0; i < list.length; i++) {
       const b = list[i];
-      if (b.active && (time > b.dieAt || !bounds.contains(b.body.center.x, b.body.center.y))) this.kill(b);
+      if (!b.active) continue;
+      const age = time - b.born;
+      if (flame) {
+        const k = age / b.life;
+        b.setScale(1 + k * 1.6).setAlpha(1 - k * 0.6);
+        b.rotation += 0.35;
+      }
+      if (age > b.life) {
+        if (this.opts.onExpire) this.opts.onExpire(b);
+        this.kill(b);
+      } else if (!bounds.contains(b.body.center.x, b.body.center.y)) {
+        this.kill(b);
+      }
     }
   }
 };

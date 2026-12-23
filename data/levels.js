@@ -1,6 +1,4 @@
-// Levels in play order.
-SB.LEVEL_ORDER = ['kitchen1'];
-
+﻿// Play order and map placement are in data/map.js.
 // Each wave starts `delay` ms after the previous one is cleared.
 // Enemies pop out at `from` (behind cover) and run to `to` (their post).
 SB.LEVELS = {
