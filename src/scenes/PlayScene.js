@@ -14,20 +14,26 @@
     this.flagUp = false;
 
     this.save = SB.Save.load();
-    this.weapon = SB.WEAPONS[this.save.weapon];
+    // Special levels hand you a vehicle instead; its gun replaces your chosen weapon.
+    this.vehicle = L.vehicle ? SB.VEHICLES[L.vehicle] : null;
+    this.weapon = this.vehicle ? this.vehicle.gun : SB.WEAPONS[this.save.weapon];
 
     this.arena = SB.buildArena(this, L);
     this.fx = new SB.Effects(this);
     const w = this.weapon;
     this.playerBullets = new SB.BulletPool(this, w.bullet, w.pool, {
       flame: w.kind === 'flame',
+      height: this.vehicle ? (this.vehicle.flying ? this.vehicle.height : 0) : undefined,
       onExpire: w.kind === 'rocket' ? (b) => this.explode(b.body.center.x, b.body.center.y, w.blast) : null
     });
     this.enemyBullets = new SB.BulletPool(this, 'ebullet', 30);
     this.enemyRockets = new SB.BulletPool(this, 'rocket_tan', 8, {
       onExpire: (b) => this.enemyBlast(b.body.center.x, b.body.center.y, b.blast)
     });
-    this.player = new SB.Player(this, L.start[0], L.start[1], this.save.weapon, SB.Progress.rank(this.save));
+    const rank = SB.Progress.rank(this.save);
+    this.player = L.vehicle
+      ? new SB.Vehicle(this, L.start[0], L.start[1], L.vehicle, rank)
+      : new SB.Player(this, L.start[0], L.start[1], this.save.weapon, rank);
     this.enemyGroup = this.physics.add.group();
     this.enemies = [];
     this.targetsHit = 0;
@@ -60,19 +66,45 @@
     const bullet = (x, y) => (x.isBullet ? x : y);
     const other = (x, y) => (x.isBullet ? y : x);
 
-    this.physics.add.collider(this.player.sprite, a.props);
+    const pl = this.player;
+    const flying = !!pl.flying;
+    if (!flying) this.physics.add.collider(pl.sprite, a.props);
+    // Sandcastles are solid; the tank smashes one by driving into it.
+    if (this.level.targetKind === 'castle') {
+      this.physics.add.collider(pl.sprite, a.targets, (x, y) => {
+        const t = x === pl.sprite ? y : x;
+        if (pl.crush && !t.hit) this.hitTarget(t, Math.atan2(t.y - pl.sprite.y, t.x - pl.sprite.x));
+      });
+      this.physics.add.collider(this.enemyGroup, a.targets, null, (x, y) => {
+        const e = x.ctrl || y.ctrl;
+        return !(e && e.state === 'enter');
+      });
+      this.physics.add.overlap(this.enemyBullets.group, a.targets, (x, y) => {
+        const b = bullet(x, y);
+        if (!b.active) return;
+        this.enemyBullets.kill(b);
+        this.fx.burst(b.x, b.y, 3);
+      });
+    }
     // Enemies coming out from under their cover pass through it; after that, cover is solid.
     this.physics.add.collider(this.enemyGroup, a.props, null, (x, y) => {
       const e = x.ctrl || y.ctrl;
       return !(e && e.state === 'enter');
     });
-    // A charging runner that reaches the player knocks off a heart and bounces away dizzy.
-    this.physics.add.collider(this.player.sprite, this.enemyGroup, (x, y) => {
+    // A charging runner that reaches the soldier knocks off a heart and bounces away dizzy.
+    // The tank just drives over tan soldiers. The plane flies over them.
+    this.physics.add.collider(pl.sprite, this.enemyGroup, (x, y) => {
       const e = (x.ctrl || y.ctrl);
-      if (!e || !e.alive || e.state !== 'charge' || this.over) return;
+      if (!e || !e.alive || this.over) return;
+      if (pl.crush) {
+        e.hit(99, Math.atan2(e.sprite.y - pl.sprite.y, e.sprite.x - pl.sprite.x));
+        this.fx.shake(60, 0.003);
+        return;
+      }
+      if (e.state !== 'charge') return;
       e.bump(this.time.now);
       this.hurtPlayer(e.heading);
-    });
+    }, () => !flying);
     this.physics.add.collider(this.enemyGroup, this.enemyGroup);
 
     const w = this.weapon;
@@ -82,10 +114,13 @@
       if (w.kind === 'rocket') this.explode(b.body.center.x, b.body.center.y, w.blast);
       else if (w.kind === 'bullet') this.fx.burst(b.x, b.y, 3);
     };
-    this.physics.add.overlap(this.playerBullets.group, a.props, (x, y) => {
-      const b = bullet(x, y);
-      if (b.active) endShot(b);
-    });
+    // Bullets from the plane fly high over the cover.
+    if (!flying) {
+      this.physics.add.overlap(this.playerBullets.group, a.props, (x, y) => {
+        const b = bullet(x, y);
+        if (b.active) endShot(b);
+      });
+    }
     this.physics.add.overlap(this.enemyBullets.group, a.props, (x, y) => {
       const b = bullet(x, y);
       if (!b.active) return;
@@ -185,8 +220,9 @@
     this.hud.setTargets(this.targetsHit);
     this.fx.burst(t.x, t.y - 50, 30);
     this.fx.popStar(t.x, t.y - 100);
-    this.fx.tipOver(t, fromAngle);
-    if (this.targetsHit === this.targetTotal) this.fx.banner('ALL TARGETS!', '#ff8cf0');
+    if (t.castle) this.fx.crumble(t);
+    else this.fx.tipOver(t, fromAngle);
+    if (this.targetsHit === this.targetTotal) this.fx.banner(t.castle ? 'ALL CASTLES!' : 'ALL TARGETS!', '#ff8cf0');
   }
 
   // Knocks over every enemy and bonus target within `r` of a ground point. Never hurts the player.

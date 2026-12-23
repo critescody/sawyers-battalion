@@ -1,0 +1,191 @@
+﻿// The player's vehicle in a special level: same interface as SB.Player
+// (sprite, hp, maxHp, dead, facing, update, sync, hurt, heal), driven by SB.VEHICLES data.
+// Tank: drives where the stick points, turret turns to fire, crushes soldiers and sandcastles.
+// Plane: always flying forward, steers toward the stick, passes over everything, twin guns.
+SB.Vehicle = class {
+  constructor(scene, x, y, id, rank) {
+    const d = SB.VEHICLES[id];
+    this.scene = scene;
+    this.id = id;
+    this.def = d;
+    this.weapon = d.gun;
+    this.flying = !!d.flying;
+    this.crush = !!d.crush;
+    this.facing = 0;
+    this.heading = 0;
+    this.lastShot = -99999;
+    this.maxHp = rank.hp + d.hpBonus;
+    this.hp = this.maxHp;
+    this.invulnUntil = 0;
+    this.dead = false;
+
+    this.sprite = scene.physics.add.image(x, y, 'base_green').setVisible(false);
+    const r = d.bodyRadius;
+    this.sprite.body.setCircle(r, this.sprite.width / 2 - r, this.sprite.height / 2 - r);
+    this.sprite.setCollideWorldBounds(true);
+
+    if (id === 'tank') {
+      const T = SB.TANK;
+      this.shadow = scene.add.image(6, 8, 'tank_shadow');
+      this.hull = scene.add.image(0, 0, 'tank_hull');
+      this.turret = scene.add.image(0, 0, 'tank_turret').setOrigin(T.turretPivotX / T.turretW, 0.5);
+      this.parts = [this.hull, this.turret];
+      this.c = scene.add.container(x, y, [this.shadow, this.hull, this.turret]);
+    } else {
+      this.shadow = scene.add.image(0, 0, 'plane_shadow');
+      this.body = scene.add.image(0, -d.height, 'plane');
+      this.prop = scene.add.image(0, 0, 'propeller');
+      this.parts = [this.body, this.prop];
+      this.c = scene.add.container(x, y, [this.shadow, this.body, this.prop]);
+      this.c.setDepth(SB.DEPTH.fx - 1);   // above everything on the floor, shadow included
+      this.speedNow = d.minSpeed;
+      this.bank = 0;
+    }
+    this.sync(0);
+  }
+
+  update(time, c, targets) {
+    if (this.dead) return;
+    const d = this.def;
+    const s = this.sprite;
+    const dt = this.scene.game.loop.delta / 1000;
+    const mag = Math.min(1, Math.hypot(c.x, c.y));
+
+    if (this.flying) {
+      // Steer toward the stick. Heading out over the edge of the floor, it loops back toward
+      // the middle on its own for a moment (the stick is ignored until it has turned round).
+      let want = mag > 0.2 ? Math.atan2(c.y, c.x) : this.heading;
+      const b = this.scene.physics.world.bounds, m = 200, top = m + d.height;
+      const out = (s.x < m && Math.cos(this.heading) < 0) || (s.x > b.width - m && Math.cos(this.heading) > 0)
+        || (s.y < top && Math.sin(this.heading) < 0) || (s.y > b.height - m && Math.sin(this.heading) > 0);
+      if (out) this.returnUntil = time + 900;
+      if (time < (this.returnUntil || 0)) want = Math.atan2(b.height / 2 - s.y, b.width / 2 - s.x);
+      const before = this.heading;
+      this.heading = Phaser.Math.Angle.RotateTo(this.heading, want, d.turnRate * dt);
+      const turning = Phaser.Math.Angle.Wrap(this.heading - before) / (d.turnRate * dt || 1);
+      this.bank += (turning - this.bank) * 0.15;
+      const target = d.minSpeed + (d.speed - d.minSpeed) * mag;
+      this.speedNow += (target - this.speedNow) * 0.05;
+      this.scene.physics.velocityFromRotation(this.heading, this.speedNow, s.body.velocity);
+      this.facing = this.heading;
+    } else {
+      if (mag > 0.1) {
+        const want = Math.atan2(c.y, c.x);
+        this.facing = want;
+        this.heading = Phaser.Math.Angle.RotateTo(this.heading, want, d.turnRate * dt);
+        s.body.setVelocity(c.x / Math.max(mag, 1) * d.speed, c.y / Math.max(mag, 1) * d.speed);
+      } else {
+        s.body.setVelocity(0, 0);
+      }
+      this.turret.rotation = Phaser.Math.Angle.RotateTo(this.turret.rotation, this.facing, 0.2);
+    }
+
+    const w = this.weapon;
+    const wait = c.pressed ? w.tapRate : w.fireRate;
+    if ((c.pressed || c.firing) && time - this.lastShot >= wait) this.shoot(time, targets);
+  }
+
+  sync(dt) {
+    if (this.dead) return;
+    const s = this.sprite;
+    this.c.setPosition(s.x, s.y);
+    if (this.flying) {
+      const d = this.def;
+      const h = this.heading;
+      this.body.rotation = h;
+      this.body.setScale(1, 1 - Math.min(0.35, Math.abs(this.bank) * 0.35));   // roll into turns
+      this.shadow.rotation = h;
+      this.shadow.setScale(1, this.body.scaleY);
+      const nose = SB.PLANE.w / 2 - 2;
+      this.prop.setPosition(Math.cos(h) * nose, -d.height + Math.sin(h) * nose).setRotation(h);
+      this.prop.scaleY = 0.4 + 0.6 * Math.abs(Math.sin(this.scene.time.now / 18));   // spinning blur
+    } else {
+      this.c.setDepth(SB.DEPTH.unit + s.y / 1000);
+      this.hull.rotation = this.heading;
+      this.shadow.rotation = this.heading;
+      // Engine rumble while driving.
+      const moving = s.body.speed > 20;
+      this.hull.y = this.turret.y = moving ? Math.sin(this.scene.time.now / 25) * 0.8 : 0;
+    }
+  }
+
+  aimAngle(targets) {
+    const w = this.weapon;
+    const s = this.sprite;
+    let best = this.facing, bestDist = w.assistRange;
+    for (const t of targets) {
+      const dist = Phaser.Math.Distance.Between(s.x, s.y, t.x, t.y);
+      if (dist >= bestDist) continue;
+      const a = Math.atan2(t.y - s.y, t.x - s.x);
+      if (Math.abs(Phaser.Math.Angle.Wrap(a - this.facing)) < w.assistAngle) { best = a; bestDist = dist; }
+    }
+    return best;
+  }
+
+  shoot(time, targets) {
+    const w = this.weapon;
+    const s = this.sprite;
+    const pool = this.scene.playerBullets;
+    const fx = this.scene.fx;
+    if (this.flying) {
+      // Guns point where the plane flies; assist only bends the bullets a little.
+      const ang = this.heading + Phaser.Math.Clamp(Phaser.Math.Angle.Wrap(this.aimAngle(targets) - this.heading), -0.15, 0.15);
+      const h = this.def.height;
+      for (const side of [-1, 1]) {
+        const ox = Math.cos(ang + Math.PI / 2) * w.twin * side, oy = Math.sin(ang + Math.PI / 2) * w.twin * side;
+        const gx = s.x + Math.cos(ang) * w.muzzle + ox, gy = s.y + Math.sin(ang) * w.muzzle + oy;
+        pool.fire(gx, gy, ang, w.bulletSpeed, w.range, w.damage);
+        fx.muzzleFlash(gx, gy - h, ang);
+      }
+    } else {
+      const ang = this.aimAngle(targets);
+      this.turret.rotation = ang;
+      const gx = s.x + Math.cos(ang) * w.muzzle, gy = s.y + Math.sin(ang) * w.muzzle;
+      pool.fire(gx, gy, ang, w.bulletSpeed, w.range, w.damage);
+      fx.muzzleFlash(gx, gy, ang);
+      fx.shake(90, 0.005);
+      // Recoil: turret kicks back.
+      this.scene.tweens.add({ targets: this.turret, x: { from: -Math.cos(ang) * 8, to: 0 }, duration: 160, ease: 'Quad.easeOut' });
+    }
+    this.lastShot = time;
+  }
+
+  hurt(fromAngle) {
+    const time = this.scene.time.now;
+    if (this.dead || time < this.invulnUntil) return false;
+    this.hp = Math.max(0, this.hp - 1);
+    this.invulnUntil = time + this.def.invulnMs;
+    for (const p of this.parts) p.setTint(0xff7070);
+    this.scene.tweens.add({
+      targets: this.parts, alpha: 0.4, duration: 90, yoyo: true, repeat: 3,
+      onComplete: () => { for (const p of this.parts) p.setAlpha(1).clearTint(); }
+    });
+    this.scene.fx.shake(140, 0.008);
+    if (this.hp === 0) this.die(fromAngle);
+    return true;
+  }
+
+  heal(n) {
+    this.hp = Math.min(this.maxHp, this.hp + n);
+  }
+
+  die() {
+    this.dead = true;
+    const scene = this.scene, fx = scene.fx, s = this.sprite;
+    s.body.setVelocity(0, 0);
+    s.disableBody(false, false);
+    scene.tweens.killTweensOf(this.parts);
+    for (const p of this.parts) p.setAlpha(1).setTint(0x777777);
+    if (this.flying) {
+      // Spirals down onto its shadow, then bursts into confetti.
+      scene.tweens.add({ targets: this.body, y: 0, angle: '+=540', scale: 0.6, duration: 900, ease: 'Quad.easeIn' });
+      this.prop.setVisible(false);
+      scene.time.delayedCall(900, () => { fx.explosion(s.x, s.y, 110); this.c.setVisible(false); });
+    } else {
+      // The turret pops off and tumbles; the hull goes dark.
+      fx.explosion(s.x, s.y, 100);
+      scene.tweens.add({ targets: this.turret, y: -90, angle: 200, duration: 380, ease: 'Quad.easeOut', yoyo: true });
+      scene.tweens.add({ targets: this.c, alpha: 0.5, delay: 800, duration: 400 });
+    }
+  }
+};

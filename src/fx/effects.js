@@ -1,4 +1,4 @@
-// Juicy feedback. Flashes and stars come from small fixed pools; confetti is capped.
+﻿// Juicy feedback. Flashes and stars come from small fixed pools; confetti is capped.
 SB.Effects = class {
   constructor(scene) {
     this.scene = scene;
@@ -76,6 +76,16 @@ SB.Effects = class {
     });
     this.burst(x, y - 20, 40);
     this.shake(220, 0.012);
+  }
+
+  // Sandcastle collapses into a heap of sand.
+  crumble(t) {
+    const scene = this.scene;
+    t.setDepth(SB.DEPTH.down + t.y / 10000);
+    for (let i = 0; i < 3; i++) this.burst(t.x + SB.rand(-50, 50), t.y - SB.rand(20, 90), 14);
+    scene.tweens.add({ targets: t, scaleY: 0.22, scaleX: 1.2, duration: 450, ease: 'Bounce.easeOut' });
+    scene.tweens.add({ targets: t, alpha: 0.75, duration: 450 });
+    this.shake(160, 0.008);
   }
 
   shake(duration, intensity) {

@@ -44,9 +44,21 @@ SB.buildArena = function (scene, L) {
   }
 
   const targets = scene.physics.add.staticGroup();
+  const castles = L.targetKind === 'castle';
   for (const [x, y] of L.targets || []) {
-    const t = targets.create(x, y, 'target').setOrigin(0.5, SB.TARGET_GROUND_Y).setDepth(SB.DEPTH.unit + y / 1000);
-    SB.fitStatic(scene, t, 'circle', 56, 56);
+    if (castles) {
+      // Sandcastle: solid until smashed by a shell or driven into.
+      const t = targets.create(x, y, 'castle').setOrigin(0.5, SB.CASTLE.groundY / SB.CASTLE.h).setDepth(SB.DEPTH.unit + y / 1000);
+      t.castle = true;
+      SB.fitStatic(scene, t, 'circle', 130, 130);
+      t.body.position.y -= 45;   // footprint sits a little behind the front wall
+      t.body.updateCenter();
+      scene.physics.world.staticTree.remove(t.body);
+      scene.physics.world.staticTree.insert(t.body);
+    } else {
+      const t = targets.create(x, y, 'target').setOrigin(0.5, SB.TARGET_GROUND_Y).setDepth(SB.DEPTH.unit + y / 1000);
+      SB.fitStatic(scene, t, 'circle', 56, 56);
+    }
   }
 
   const pickups = scene.physics.add.staticGroup();

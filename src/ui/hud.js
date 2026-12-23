@@ -8,7 +8,9 @@ SB.Hud = class {
     this.hearts = [];
     for (let i = 0; i < maxHp; i++) this.hearts.push(fixed(scene.add.image(40 + i * 50, 42, 'heart')));
 
-    this.targetIcon = fixed(scene.add.image(0, 44, 'target_icon').setScale(0.75));
+    const castles = scene.level && scene.level.targetKind === 'castle';
+    this.iconScale = castles ? 0.34 : 0.75;
+    this.targetIcon = fixed(scene.add.image(0, 44, castles ? 'castle' : 'target_icon').setScale(this.iconScale));
     this.targetText = fixed(scene.add.text(0, 44, '', {
       fontFamily: SB.FONT, fontSize: '48px', color: '#ffffff', stroke: '#000000', strokeThickness: 8
     }).setOrigin(0, 0.5));
@@ -50,7 +52,7 @@ SB.Hud = class {
     this.targetText.setText(n + '/' + this.targetCount);
     if (n > 0) {
       this.scene.tweens.add({ targets: this.targetText, scale: { from: 1.5, to: 1 }, duration: 250 });
-      this.scene.tweens.add({ targets: this.targetIcon, scale: { from: 1.1, to: 0.75 }, duration: 250 });
+      this.scene.tweens.add({ targets: this.targetIcon, scale: { from: this.iconScale * 1.45, to: this.iconScale }, duration: 250 });
     }
   }
 

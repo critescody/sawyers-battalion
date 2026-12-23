@@ -59,7 +59,8 @@ SB.MapScene = class extends Phaser.Scene {
         }
       });
       node.btn = btn;
-      if (open) btn.parts.push(SB.UI.text(this, node.x, node.y - 2, String(i + 1), 66));
+      if (open && node.m.icon) btn.parts.push(this.add.image(node.x, node.y, node.m.icon).setScale(0.95));
+      else if (open) btn.parts.push(SB.UI.text(this, node.x, node.y - 2, String(i + 1), 66));
       if (node.m.special) {
         this.add.image(node.x + 48, node.y - 48, 'star').setScale(0.7).setTint(0xffffff);
       }

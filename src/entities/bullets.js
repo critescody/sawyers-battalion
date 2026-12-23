@@ -1,11 +1,13 @@
-// Pooled projectiles. When the pool is full, extra shots are skipped rather than allocated.
+﻿// Pooled projectiles. When the pool is full, extra shots are skipped rather than allocated.
 // A projectile's physics body travels along the ground; its picture is drawn SB.GUN_HEIGHT higher,
 // at weapon height. fire() takes the ground point.
-// opts: { flame: true } spins and grows pieces; onExpire(b) runs when one reaches the end of its range.
+// opts: { flame: true } spins and grows pieces; onExpire(b) runs when one reaches the end of its range;
+// height: how high the picture flies (default SB.GUN_HEIGHT).
 SB.BulletPool = class {
   constructor(scene, key, max, opts) {
     this.scene = scene;
     this.opts = opts || {};
+    this.h = this.opts.height !== undefined ? this.opts.height : SB.GUN_HEIGHT;
     this.group = scene.physics.add.group({
       classType: Phaser.Physics.Arcade.Image,
       defaultKey: key,
@@ -14,7 +16,7 @@ SB.BulletPool = class {
   }
 
   fire(gx, gy, angle, speed, range, damage, tint) {
-    const h = SB.GUN_HEIGHT;
+    const h = this.h;
     const b = this.group.get(gx, gy - h);
     if (!b) return null;
     if (!b.isBullet) {

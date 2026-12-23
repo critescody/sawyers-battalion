@@ -212,5 +212,118 @@ SB.LEVELS = {
         { type: 'runner', from: [2400, 920], to: [2560, 960] }
       ] }
     ]
+  },
+
+  sandbox_tank: {
+    name: 'Sandbox Tank Assault',
+    vehicle: 'tank',
+    targetKind: 'castle',     // the bonus targets are sandcastles to smash
+    width: 3400,
+    height: 1300,
+    floor: 'sand',
+    start: [260, 650],
+    flag: [3200, 650],
+    decor: [],
+    props: [
+      { kind: 'sandhillL', x: 800, y: 300 },
+      { kind: 'bucket', x: 850, y: 1000 },
+      { kind: 'ball', x: 1500, y: 650 },
+      { kind: 'shovel', x: 2050, y: 230 },
+      { kind: 'sandhill', x: 2100, y: 1020 },
+      { kind: 'bucketBlue', x: 2700, y: 450 },
+      { kind: 'sandhillS', x: 2750, y: 980 }
+    ],
+    targets: [[1150, 600], [1700, 1080], [2400, 650], [2950, 250]],
+    pickups: [
+      { kind: 'heart', x: 1500, y: 180 },
+      { kind: 'heart', x: 2500, y: 1150 }
+    ],
+    waves: [
+      { delay: 900, enemies: [
+        { type: 'rifleman', from: [950, 320], to: [980, 450] },
+        { type: 'rifleman', from: [960, 980], to: [980, 850] },
+        { type: 'runner', from: [920, 330], to: [900, 500] }
+      ] },
+      { delay: 1500, enemies: [
+        { type: 'rifleman', from: [1620, 650], to: [1650, 520] },
+        { type: 'bazooka', from: [1620, 700], to: [1660, 820] },
+        { type: 'runner', from: [1380, 650], to: [1300, 760] },
+        { type: 'runner', from: [1500, 520], to: [1450, 420] }
+      ] },
+      { delay: 1500, enemies: [
+        { type: 'rifleman', from: [2050, 300], to: [2000, 420] },
+        { type: 'rifleman', from: [2230, 1000], to: [2230, 880] },
+        { type: 'bazooka', from: [2150, 280], to: [2200, 380] },
+        { type: 'runner', from: [2100, 900], to: [2000, 820] }
+      ] },
+      { delay: 1500, enemies: [
+        { type: 'bazooka', from: [2800, 450], to: [2820, 580] },
+        { type: 'rifleman', from: [2600, 450], to: [2580, 350] },
+        { type: 'rifleman', from: [2850, 980], to: [2850, 860] },
+        { type: 'runner', from: [2650, 950], to: [2600, 820] },
+        { type: 'runner', from: [2750, 560], to: [2700, 700] }
+      ] }
+    ]
+  },
+
+  bed_plane: {
+    name: 'Bedroom Air Raid',
+    vehicle: 'plane',
+    width: 3800,
+    height: 1400,
+    floor: 'carpet',
+    start: [250, 700],
+    flag: [3550, 700],
+    decor: [
+      { kind: 'sock', x: 900, y: 1150 },
+      { kind: 'sock', x: 2600, y: 250 }
+    ],
+    props: [
+      { kind: 'shoe', x: 700, y: 350 },
+      { kind: 'block', x: 1100, y: 900 },
+      { kind: 'toycar', x: 1500, y: 450 },
+      { kind: 'dustbunnyL', x: 1900, y: 1000 },
+      { kind: 'slipper', x: 2300, y: 600 },
+      { kind: 'block', x: 2700, y: 1050 },
+      { kind: 'shoe', x: 3100, y: 400 },
+      { kind: 'dustbunny', x: 3300, y: 1000 }
+    ],
+    targets: [[1300, 200], [2100, 1250], [3400, 250]],
+    pickups: [
+      { kind: 'heart', x: 1700, y: 750 },
+      { kind: 'heart', x: 2900, y: 700 }
+    ],
+    waves: [
+      { delay: 900, enemies: [
+        { type: 'rifleman', from: [850, 350], to: [900, 480] },
+        { type: 'rifleman', from: [1220, 900], to: [1250, 780] },
+        { type: 'rifleman', from: [800, 450], to: [760, 560] }
+      ] },
+      { delay: 1300, enemies: [
+        { type: 'rifleman', from: [1500, 560], to: [1520, 680] },
+        { type: 'bazooka', from: [1650, 450], to: [1700, 560] },
+        { type: 'rifleman', from: [1350, 450], to: [1300, 330] },
+        { type: 'rifleman', from: [1500, 350], to: [1560, 250] }
+      ] },
+      { delay: 1300, enemies: [
+        { type: 'rifleman', from: [1950, 880], to: [1900, 780] },
+        { type: 'rifleman', from: [2050, 1000], to: [2150, 1000] },
+        { type: 'bazooka', from: [1780, 1000], to: [1700, 1100] },
+        { type: 'rifleman', from: [2300, 680], to: [2300, 800] }
+      ] },
+      { delay: 1300, enemies: [
+        { type: 'bazooka', from: [2440, 600], to: [2480, 500] },
+        { type: 'rifleman', from: [2160, 600], to: [2150, 480] },
+        { type: 'rifleman', from: [2820, 1050], to: [2850, 930] },
+        { type: 'rifleman', from: [2700, 950], to: [2650, 850] }
+      ] },
+      { delay: 1300, enemies: [
+        { type: 'bazooka', from: [3100, 500], to: [3050, 620] },
+        { type: 'rifleman', from: [3250, 400], to: [3300, 520] },
+        { type: 'rifleman', from: [3300, 900], to: [3250, 800] },
+        { type: 'bazooka', from: [3400, 1000], to: [3450, 900] },
+        { type: 'rifleman', from: [2950, 400], to: [2900, 300] }
+      ] }
+    ]
   }
 };
