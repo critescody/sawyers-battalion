@@ -1,4 +1,4 @@
-// The green soldier. Shoots the way he faces, with slight aim assist.
+﻿// The green soldier. Shoots the way he faces, with slight aim assist.
 // `sprite` is an invisible physics body at his feet; `view` is what you see.
 SB.Player = class {
   constructor(scene, x, y, weaponId, rank) {
@@ -37,8 +37,8 @@ SB.Player = class {
   }
 
   // Called after physics each frame so the picture never lags the body.
-  sync() {
-    if (!this.dead) this.view.sync(this.sprite.x, this.sprite.y);
+  sync(dt) {
+    if (!this.dead) this.view.sync(this.sprite.x, this.sprite.y, dt);
   }
 
   aimAngle(targets) {
@@ -105,6 +105,8 @@ SB.Player = class {
     this.sprite.disableBody(false, false);
     this.scene.tweens.killTweensOf(this.view.c);
     this.view.c.setAlpha(1);
-    this.scene.fx.tipOver(this.view.c, fromAngle);
+    this.view.clearTint();
+    const fx = this.scene.fx;
+    this.view.knockDown(fromAngle, { push: SB.freeSlide(this.scene, this.sprite.x, this.sprite.y, fromAngle, 40), onLand: (x, y) => { fx.burst(x, y - 10, 8); fx.shake(120, 0.006); } });
   }
 };

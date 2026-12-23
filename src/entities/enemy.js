@@ -13,7 +13,12 @@ SB.Enemy = class {
     this.postX = to[0];
     this.postY = to[1];
 
-    const s = scene.physics.add.image(from[0], from[1], 'base_' + d.colour).setVisible(false);
+    // Start hidden under the nearest cover, then run out to `from` and on to the post.
+    this.hideIn = SB.Enemy.coverNear(scene, from);
+    const start = this.hideIn ? SB.Enemy.hideSpot(this.hideIn, from) : from;
+    this.path = [from, to];
+
+    const s = scene.physics.add.image(start[0], start[1], 'base_' + d.colour).setVisible(false);
     scene.enemyGroup.add(s);
     s.body.setCircle(d.bodyRadius, s.width / 2 - d.bodyRadius, s.height / 2 - d.bodyRadius);
     s.setCollideWorldBounds(true);
@@ -26,10 +31,38 @@ SB.Enemy = class {
 
     const now = scene.time.now;
     this.state = 'enter';
-    this.stateEnd = now + 2500;
+    this.stateEnd = now + 4000;
     this.nextAim = Infinity;
-    this.view.c.setScale(0);
-    scene.tweens.add({ targets: this.view.c, scale: 1, duration: 300, ease: 'Back.easeOut' });
+    this.sync(0);
+  }
+
+  // The prop whose edge is within 120px of point p, if any.
+  static coverNear(scene, p) {
+    let best = null, bestD = 120;
+    for (const prop of scene.arena.props.getChildren()) {
+      const b = prop.body;
+      const d = b.isCircle
+        ? Phaser.Math.Distance.Between(p[0], p[1], b.center.x, b.center.y) - b.halfWidth
+        : Math.hypot(Math.max(b.x - p[0], 0, p[0] - b.right), Math.max(b.y - p[1], 0, p[1] - b.bottom));
+      if (d < bestD) { best = prop; bestD = d; }
+    }
+    return best;
+  }
+
+  // A point inside a prop's footprint, low enough that a standing soldier is mostly covered by it.
+  static hideSpot(prop, p) {
+    const b = prop.body;
+    if (b.isCircle) {
+      const r = b.halfWidth;
+      return [b.center.x + Phaser.Math.Clamp(p[0] - b.center.x, -r * 0.4, r * 0.4), b.center.y + r * 0.45];
+    }
+    return [Phaser.Math.Clamp(p[0], b.x + 30, b.right - 30), b.bottom - 14];
+  }
+
+  static insideProp(prop, x, y) {
+    const b = prop.body;
+    if (b.isCircle) return Phaser.Math.Distance.Between(x, y, b.center.x, b.center.y) < b.halfWidth;
+    return x > b.x && x < b.right && y > b.y && y < b.bottom;
   }
 
   moveTo(x, y, speed) {
@@ -56,9 +89,13 @@ SB.Enemy = class {
     const toPlayer = Math.atan2(p.y - s.y, p.x - s.x);
 
     if (this.state === 'enter') {
-      const there = this.moveTo(this.postX, this.postY, d.speed * 2);
-      this.turnTo(toPlayer, 0.1);
-      if (there || time >= this.stateEnd) {
+      // Run out from cover along the path, then to the post.
+      const wp = this.path[0];
+      const there = this.moveTo(wp[0], wp[1], d.speed * 2.6);
+      if (there && this.path.length > 1) this.path.shift();
+      const vx = s.body.velocity.x, vy = s.body.velocity.y;
+      this.turnTo(vx || vy ? Math.atan2(vy, vx) : toPlayer, 0.2);
+      if ((there && this.path.length === 1) || time >= this.stateEnd) {
         this.state = 'hold';
         this.nextAim = time + d.firstShotDelay + SB.rand(0, 800);
       }
@@ -88,11 +125,17 @@ SB.Enemy = class {
     }
   }
 
-  // Called after physics each frame.
-  sync() {
+  // Called after physics each frame (dt in ms; 0 = just place it).
+  sync(dt) {
     if (!this.alive) return;
-    this.view.sync(this.sprite.x, this.sprite.y);
-    this.alert.setPosition(this.sprite.x, this.sprite.y - 100);
+    const s = this.sprite;
+    this.view.sync(s.x, s.y, dt);
+    // While still under its cover, draw it beneath the prop so it looks hidden behind it.
+    if (this.hideIn) {
+      if (SB.Enemy.insideProp(this.hideIn, s.x, s.y)) this.view.c.setDepth(SB.DEPTH.prop - 0.5);
+      else this.hideIn = null;
+    }
+    this.alert.setPosition(s.x, s.y - 100);
   }
 
   fire(time) {
@@ -123,9 +166,12 @@ SB.Enemy = class {
     this.hideAlert();
     this.alert.destroy();
     this.sprite.disableBody(false, false);
-    this.scene.tweens.killTweensOf(this.view.c);
-    this.view.c.setScale(1);
-    this.scene.fx.tipOver(this.view.c, fromAngle, () => this.sprite.destroy());
+    const fx = this.scene.fx;
+    this.view.knockDown(fromAngle, {
+      push: SB.freeSlide(this.scene, this.sprite.x, this.sprite.y, fromAngle, SB.rand(34, 48)),
+      onLand: (x, y) => { fx.burst(x, y - 10, 8); fx.shake(60, 0.003); },
+      onDone: () => this.sprite.destroy()
+    });
     this.scene.onEnemyDown(this);
   }
 };

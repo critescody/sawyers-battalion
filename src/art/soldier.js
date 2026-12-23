@@ -39,8 +39,7 @@ SB.makeSoldierTextures = function (scene) {
   for (const name of ['green', 'tan']) {
     const c = SB.COLORS[name];
 
-    // Base: oval plastic stand.
-    g.fillStyle(0x000000, 0.25).fillEllipse(30, 16, 50, 16);
+    // Base: oval plastic stand. (Its shadow is a separate texture so the soldier can hop off the ground.)
     g.fillStyle(c.dark, 1).fillEllipse(28, S.baseCY, 48, 18);
     g.fillStyle(c.main, 1).fillEllipse(28, S.baseCY - 1, 44, 14);
     g.fillStyle(c.light, 0.5).fillEllipse(22, S.baseCY - 4, 18, 4);
@@ -104,6 +103,11 @@ SB.makeSoldierTextures = function (scene) {
       g.clear();
     }
   }
+
+  // Ground shadow under every soldier.
+  g.fillStyle(0x000000, 0.28).fillEllipse(26, 9, 52, 16);
+  g.generateTexture('shadow_soldier', 52, 18);
+  g.clear();
 
   // Rank hats (player only). Texture 44x30; the head centre sits at (20, 22).
   const c = SB.COLORS.green;

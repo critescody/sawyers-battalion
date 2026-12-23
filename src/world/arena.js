@@ -12,6 +12,20 @@ SB.fitStatic = function (scene, img, shape, w, h) {
   tree.insert(b);
 };
 
+// How far (up to `max`) something at (x, y) can slide along `dir` before it would end up on a prop.
+SB.freeSlide = function (scene, x, y, dir, max) {
+  const props = scene.arena.props.getChildren();
+  const blocked = (px, py) => props.some((p) => {
+    const b = p.body;
+    if (b.isCircle) return Phaser.Math.Distance.Between(px, py, b.center.x, b.center.y) < b.halfWidth + 20;
+    return px > b.x - 20 && px < b.right + 20 && py > b.y - 20 && py < b.bottom + 20;
+  });
+  for (let d = max; d > 0; d -= 4) {
+    if (!blocked(x + Math.cos(dir) * d, y + Math.sin(dir) * d)) return d;
+  }
+  return 0;
+};
+
 SB.buildArena = function (scene, L) {
   scene.physics.world.setBounds(0, 0, L.width, L.height);
   scene.add.tileSprite(0, 0, L.width, L.height, L.floor).setOrigin(0).setDepth(SB.DEPTH.floor);

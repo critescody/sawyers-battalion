@@ -58,7 +58,11 @@
     const other = (x, y) => (x.isBullet ? y : x);
 
     this.physics.add.collider(this.player.sprite, a.props);
-    this.physics.add.collider(this.enemyGroup, a.props);
+    // Enemies coming out from under their cover pass through it; after that, cover is solid.
+    this.physics.add.collider(this.enemyGroup, a.props, null, (x, y) => {
+      const e = x.ctrl || y.ctrl;
+      return !(e && e.state === 'enter');
+    });
     this.physics.add.collider(this.player.sprite, this.enemyGroup);
     this.physics.add.collider(this.enemyGroup, this.enemyGroup);
 
@@ -183,9 +187,9 @@
     }
   }
 
-  syncViews() {
-    this.player.sync();
-    for (const e of this.enemies) e.sync();
+  syncViews(time, delta) {
+    this.player.sync(delta);
+    for (const e of this.enemies) e.sync(delta);
   }
 
   pause() {
