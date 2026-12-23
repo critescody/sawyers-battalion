@@ -1,4 +1,4 @@
-// Safe localStorage wrapper. A missing, blocked or corrupt save never crashes the game.
+﻿// Safe localStorage wrapper. A missing, blocked or corrupt save never crashes the game.
 SB.Save = (function () {
   const KEY = 'sawyers-battalion-save';
 
@@ -85,11 +85,26 @@ SB.Progress = {
   levelBuilt(id) {
     return !!SB.LEVELS[id];
   },
+  // Open if already played, or the nearest earlier level that exists has been finished.
+  // (Levels not built yet are skipped, so a missing level never blocks the ones after it.)
   levelUnlocked(save, id) {
     const i = SB.LEVEL_ORDER.indexOf(id);
     if (i < 0 || !this.levelBuilt(id)) return false;
-    if (i === 0) return true;
-    const prev = save.levels[SB.LEVEL_ORDER[i - 1]];
-    return !!(prev && prev.stars > 0);
+    if (save.levels[id] && save.levels[id].stars > 0) return true;
+    for (let j = i - 1; j >= 0; j--) {
+      const prevId = SB.LEVEL_ORDER[j];
+      if (!this.levelBuilt(prevId)) continue;
+      const prev = save.levels[prevId];
+      return !!(prev && prev.stars > 0);
+    }
+    return true;
+  },
+  // The next level after `id` that can be played now, or null.
+  nextLevel(save, id) {
+    const i = SB.LEVEL_ORDER.indexOf(id);
+    for (let j = i + 1; j < SB.LEVEL_ORDER.length; j++) {
+      if (this.levelUnlocked(save, SB.LEVEL_ORDER[j])) return SB.LEVEL_ORDER[j];
+    }
+    return null;
   }
 };

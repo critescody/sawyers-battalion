@@ -1,18 +1,46 @@
 // Household objects. Props are solid cover (block soldiers and bullets).
-// Decor is flat stuff on the table that you walk over.
+// Decor is flat stuff on the floor that you walk over.
 // Art for each kind is drawn in src/art/props.js under the same name.
 SB.PROPS = {
-  salt:      { shape: 'circle', r: 60 },
-  pepper:    { shape: 'circle', r: 55 },
-  mug:       { shape: 'circle', r: 75 },
-  fruitbowl: { shape: 'circle', r: 170 },
-  cereal:    { shape: 'rect', w: 340, h: 120 },
-  juice:     { shape: 'rect', w: 150, h: 150 },
-  napkins:   { shape: 'rect', w: 230, h: 80 }
+  // kitchen
+  salt:       { shape: 'circle', r: 60 },
+  pepper:     { shape: 'circle', r: 55 },
+  mug:        { shape: 'circle', r: 75 },
+  fruitbowl:  { shape: 'circle', r: 170 },
+  teapot:     { shape: 'circle', r: 95 },
+  cereal:     { shape: 'rect', w: 340, h: 120 },
+  juice:      { shape: 'rect', w: 150, h: 150 },
+  napkins:    { shape: 'rect', w: 230, h: 80 },
+  toaster:    { shape: 'rect', w: 260, h: 150 },
+  bread:      { shape: 'rect', w: 300, h: 120 },
+  // sandbox
+  sandhill:   { shape: 'circle', r: 130 },
+  sandhillS:  { shape: 'circle', r: 110 },
+  sandhillL:  { shape: 'circle', r: 150 },
+  bucket:     { shape: 'circle', r: 70 },
+  bucketBlue: { shape: 'circle', r: 80 },
+  ball:       { shape: 'circle', r: 85 },
+  shovel:     { shape: 'rect', w: 320, h: 70 },
+  rake:       { shape: 'rect', w: 300, h: 80 },
+  // under the bed
+  shoe:       { shape: 'rect', w: 280, h: 120 },
+  slipper:    { shape: 'rect', w: 260, h: 110 },
+  toycar:     { shape: 'rect', w: 240, h: 120 },
+  block:      { shape: 'rect', w: 130, h: 130 },
+  dustbunny:  { shape: 'circle', r: 75 },
+  dustbunnyL: { shape: 'circle', r: 90 }
 };
 
 SB.DECOR = {
   placemat: { w: 720, h: 520 },
   plate:    { w: 340, h: 340 },
-  spoon:    { w: 300, h: 70 }
+  spoon:    { w: 300, h: 70 },
+  sock:     { w: 260, h: 110 }
+};
+
+// Tileable floor textures (drawn in src/art/props.js) and the colour of the level's edge.
+SB.FLOORS = {
+  wood:   { edge: 0x6b4423 },
+  sand:   { edge: 0x8a5a2b },
+  carpet: { edge: 0x221d2b }
 };

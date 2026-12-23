@@ -1,4 +1,4 @@
-// Code-drawn projectiles, blast, buttons and icons.
+﻿// Code-drawn projectiles, blast, buttons and icons.
 SB.makeUiTextures = function (scene) {
   const g = scene.make.graphics({ x: 0, y: 0, add: false });
   const done = (key, w, h) => { g.generateTexture(key, w, h); g.clear(); };
@@ -10,6 +10,14 @@ SB.makeUiTextures = function (scene) {
   g.fillStyle(0xe63b2e, 1).fillTriangle(28, 2, 38, 7, 28, 12);
   g.fillStyle(0xffd400, 1).fillCircle(2, 7, 3);
   done('rocket', 38, 14);
+
+  // Enemy rocket: tan, a bit bigger, with a bright flame tail so it's easy to see coming.
+  g.fillStyle(0xff9a1f, 1).fillTriangle(0, 3, 12, 9, 0, 15);
+  g.fillStyle(0xffd400, 1).fillCircle(5, 9, 4);
+  g.fillStyle(0x8a6a3a, 1).fillTriangle(8, 2, 18, 9, 8, 16).fillRoundedRect(12, 4, 28, 10, 4);
+  g.fillStyle(0xd9b77a, 1).fillRoundedRect(14, 5, 24, 5, 2);
+  g.fillStyle(0xe63b2e, 1).fillTriangle(38, 3, 50, 9, 38, 15);
+  done('rocket_tan', 50, 18);
 
   // Flame confetti piece (tinted orange per piece).
   g.fillStyle(W, 1).fillRoundedRect(0, 0, 14, 9, 2);

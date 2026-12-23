@@ -3,7 +3,7 @@
 //     shadow            stays on the ground
 //     body (container)  base + figure + hat + arms/weapon; hops, rocks and falls over
 // The physics body lives on a separate invisible sprite; call sync() after physics each frame.
-// opts: { weapon: 'rifle' | 'bazooka' | 'flamer', hat: texture key or undefined (built-in helmet) }
+// opts: { weapon: 'rifle' | 'bazooka' | 'flamer' | 'none', hat: texture key or undefined (built-in helmet), bare: no helmet }
 SB.SoldierView = class {
   constructor(scene, x, y, colour, opts) {
     const S = SB.SOLDIER;
@@ -13,7 +13,7 @@ SB.SoldierView = class {
     this.gunBehind = false;
     this.aim = 0;
     this.down = false;
-    this.muzzleLen = SB.WEAPONS[opts.weapon || 'rifle'].muzzle;
+    this.muzzleLen = (SB.WEAPONS[opts.weapon || 'rifle'] || { muzzle: 30 }).muzzle;
 
     // Toy-hop state.
     this.hopPhase = 0;
@@ -23,7 +23,7 @@ SB.SoldierView = class {
 
     this.shadow = scene.add.image(2, 2, 'shadow_soldier');
     this.base = scene.add.image(0, 0, 'base_' + colour).setOrigin(0.5, S.baseCY / S.baseH);
-    this.figure = scene.add.image(0, 4, 'fig_' + colour + (opts.hat ? '_bare' : '')).setOrigin(0.5, 1);
+    this.figure = scene.add.image(0, 4, 'fig_' + colour + (opts.hat || opts.bare ? '_bare' : '')).setOrigin(0.5, 1);
     this.gun = scene.add.image(S.shoulderX, S.shoulderY, 'gun_' + colour + '_' + (opts.weapon || 'rifle'))
       .setOrigin(S.gunPivotX / S.gunW, 0.5);
     this.parts = [this.base, this.figure];

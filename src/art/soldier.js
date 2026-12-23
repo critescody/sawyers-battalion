@@ -93,6 +93,10 @@ SB.makeSoldierTextures = function (scene) {
         rr(2, 6, 28, 10, 5, c.main),     // arm
         circ(28, 12, 4.5, c.main),
         circ(44, 12, 4, c.main)
+      ],
+      none: [                            // empty-handed runner: arm reaching forward
+        rr(2, 6, 26, 10, 5, c.main),
+        circ(28, 11, 5.5, c.main)
       ]
     };
     for (const w in guns) {

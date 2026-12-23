@@ -24,6 +24,9 @@
       onExpire: w.kind === 'rocket' ? (b) => this.explode(b.body.center.x, b.body.center.y, w.blast) : null
     });
     this.enemyBullets = new SB.BulletPool(this, 'ebullet', 30);
+    this.enemyRockets = new SB.BulletPool(this, 'rocket_tan', 8, {
+      onExpire: (b) => this.enemyBlast(b.body.center.x, b.body.center.y, b.blast)
+    });
     this.player = new SB.Player(this, L.start[0], L.start[1], this.save.weapon, SB.Progress.rank(this.save));
     this.enemyGroup = this.physics.add.group();
     this.enemies = [];
@@ -63,7 +66,13 @@
       const e = x.ctrl || y.ctrl;
       return !(e && e.state === 'enter');
     });
-    this.physics.add.collider(this.player.sprite, this.enemyGroup);
+    // A charging runner that reaches the player knocks off a heart and bounces away dizzy.
+    this.physics.add.collider(this.player.sprite, this.enemyGroup, (x, y) => {
+      const e = (x.ctrl || y.ctrl);
+      if (!e || !e.alive || e.state !== 'charge' || this.over) return;
+      e.bump(this.time.now);
+      this.hurtPlayer(e.heading);
+    });
     this.physics.add.collider(this.enemyGroup, this.enemyGroup);
 
     const w = this.weapon;
@@ -107,12 +116,17 @@
       const b = bullet(x, y);
       if (!b.active) return;
       this.enemyBullets.kill(b);
-      if (this.over) return;
-      if (this.player.hurt(b.rotation)) {
-        this.hud.setHp(this.player.hp);
-        if (this.player.dead) this.lose();
-      }
+      this.hurtPlayer(b.rotation);
     });
+
+    // Enemy rockets burst on cover or on the player.
+    const rocketEnd = (b) => {
+      if (!b.active) return;
+      this.enemyRockets.kill(b);
+      this.enemyBlast(b.body.center.x, b.body.center.y, b.blast);
+    };
+    this.physics.add.overlap(this.enemyRockets.group, a.props, (x, y) => rocketEnd(bullet(x, y)));
+    this.physics.add.overlap(this.player.sprite, this.enemyRockets.group, (x, y) => rocketEnd(bullet(x, y)));
 
     this.physics.add.overlap(this.player.sprite, a.pickups, (x, y) => {
       const k = x === this.player.sprite ? y : x;
@@ -187,6 +201,23 @@
     }
   }
 
+  hurtPlayer(fromAngle) {
+    if (this.over) return;
+    if (this.player.hurt(fromAngle)) {
+      this.hud.setHp(this.player.hp);
+      if (this.player.dead) this.lose();
+    }
+  }
+
+  // An enemy rocket bursts: costs the player one heart if close. Never hurts other enemies.
+  enemyBlast(x, y, r) {
+    this.fx.explosion(x, y, r);
+    const p = this.player.sprite;
+    if (!this.player.dead && Phaser.Math.Distance.Between(x, y, p.x, p.y) <= r + 18) {
+      this.hurtPlayer(Math.atan2(p.y - y, p.x - x));
+    }
+  }
+
   syncViews(time, delta) {
     this.player.sync(delta);
     for (const e of this.enemies) e.sync(delta);
@@ -256,6 +287,7 @@
     for (const e of this.enemies) e.update(time, this.player);
     this.playerBullets.update(time);
     this.enemyBullets.update(time);
+    this.enemyRockets.update(time);
     const f = this.arena.flag;
     this.hud.pointAt(this.flagUp && !this.over ? f.x : null, f.y);
   }

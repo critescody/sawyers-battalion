@@ -42,9 +42,8 @@ SB.WinScene = class extends Phaser.Scene {
 
     // Next level if it's ready, otherwise back to the map.
     const save = SB.Save.load();
-    const idx = SB.LEVEL_ORDER.indexOf(level);
-    const nextId = SB.LEVEL_ORDER[idx + 1];
-    this.goTo = nextId && SB.Progress.levelUnlocked(save, nextId) ? ['Play', { level: nextId }] : ['Map'];
+    const nextId = SB.Progress.nextLevel(save, level);
+    this.goTo = nextId ? ['Play', { level: nextId }] : ['Map'];
 
     this.nextBtn = this.add.image(w / 2, h * 0.86, 'btn_next').setScale(0).setDepth(50);
     this.input.on('pointerdown', () => this.tap());

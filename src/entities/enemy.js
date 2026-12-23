@@ -1,6 +1,8 @@
 ﻿// Tan soldier driven by its data entry in SB.ENEMIES.
-// States: enter (run from cover to post) -> hold (sidestep near post, or advance if the
-// player is far) -> aim (clear pause with "!") -> fire -> hold ...
+// Shooter: enter (run from cover to post) -> hold (sidestep near post, or advance if the
+//   player is far) -> aim (clear pause with "!") -> fire -> hold ...
+// Runner:  enter -> hold -> windup ("!") -> charge (steers a little; dodge it) -> hold,
+//   or bump into the player -> dizzy -> hold ...
 // `sprite` is an invisible physics body at the feet; `view` is what you see.
 SB.Enemy = class {
   constructor(scene, type, from, to) {
@@ -25,7 +27,10 @@ SB.Enemy = class {
     s.ctrl = this;
     this.sprite = s;
 
-    this.view = new SB.SoldierView(scene, s.x, s.y, d.colour, { weapon: d.weapon || 'rifle' });
+    this.view = new SB.SoldierView(scene, s.x, s.y, d.colour, { weapon: d.weapon || 'rifle', bare: d.bare });
+    if (d.behaviour === 'runner') {
+      this.dizzyStar = scene.add.image(s.x, s.y, 'star').setDepth(SB.DEPTH.fx).setScale(0.7).setVisible(false);
+    }
     this.view.setAim(Math.PI);
     this.alert = scene.add.image(s.x, s.y, 'alert').setDepth(SB.DEPTH.fx).setVisible(false);
 
@@ -99,6 +104,8 @@ SB.Enemy = class {
         this.state = 'hold';
         this.nextAim = time + d.firstShotDelay + SB.rand(0, 800);
       }
+    } else if (d.behaviour === 'runner') {
+      this.updateRunner(time, player, dist, toPlayer);
     } else if (this.state === 'hold') {
       if (dist > d.range + 100) {
         // Player is far away: walk toward them and make this the new post.
@@ -115,14 +122,70 @@ SB.Enemy = class {
         this.state = 'aim';
         this.stateEnd = time + d.aimTime;
         s.body.setVelocity(0, 0);
-        this.alert.setVisible(true).setScale(0.6);
-        this.scene.tweens.add({ targets: this.alert, scale: 1.1, duration: 220, yoyo: true, repeat: -1 });
+        this.showAlert();
       }
     } else if (this.state === 'aim') {
       s.body.setVelocity(0, 0);
       this.turnTo(toPlayer, 0.12);
       if (time >= this.stateEnd) this.fire(time);
     }
+  }
+
+  updateRunner(time, player, dist, toPlayer) {
+    const d = this.def;
+    const s = this.sprite;
+    if (this.state === 'hold') {
+      if (dist > 700) this.scene.physics.velocityFromRotation(toPlayer, d.speed, s.body.velocity);
+      else s.body.setVelocity(0, 0);
+      this.turnTo(toPlayer, 0.1);
+      if (time >= this.nextAim && dist < 700 && !player.dead) {
+        this.state = 'windup';
+        this.stateEnd = time + d.windup;
+        s.body.setVelocity(0, 0);
+        this.showAlert();
+      }
+    } else if (this.state === 'windup') {
+      this.turnTo(toPlayer, 0.15);
+      if (time >= this.stateEnd) {
+        this.hideAlert();
+        this.state = 'charge';
+        this.stateEnd = time + d.chargeTime;
+        this.heading = toPlayer;
+      }
+    } else if (this.state === 'charge') {
+      // Turns only slowly, so stepping aside makes it run past.
+      this.heading = Phaser.Math.Angle.RotateTo(this.heading, toPlayer, d.chargeTurn * this.scene.game.loop.delta / 1000);
+      this.scene.physics.velocityFromRotation(this.heading, d.chargeSpeed, s.body.velocity);
+      this.turnTo(this.heading, 0.3);
+      if (time >= this.stateEnd || player.dead) this.rest(time, 700);
+    } else if (this.state === 'dizzy') {
+      if (time >= this.stateEnd) {
+        this.dizzyStar.setVisible(false);
+        this.rest(time, 900);
+      }
+    }
+  }
+
+  rest(time, wait) {
+    this.state = 'hold';
+    this.sprite.body.setVelocity(0, 0);
+    this.nextAim = time + wait + SB.rand(0, 600);
+  }
+
+  // A charging runner ran into the player: bounce off and sit dazed.
+  bump(time) {
+    const d = this.def;
+    const s = this.sprite;
+    this.state = 'dizzy';
+    this.stateEnd = time + d.dizzy;
+    this.scene.physics.velocityFromRotation(this.heading + Math.PI, d.bounce, s.body.velocity);
+    this.scene.time.delayedCall(180, () => { if (this.alive) s.body.setVelocity(0, 0); });
+    this.dizzyStar.setVisible(true);
+  }
+
+  showAlert() {
+    this.alert.setVisible(true).setScale(0.6);
+    this.scene.tweens.add({ targets: this.alert, scale: 1.1, duration: 220, yoyo: true, repeat: -1 });
   }
 
   // Called after physics each frame (dt in ms; 0 = just place it).
@@ -136,13 +199,23 @@ SB.Enemy = class {
       else this.hideIn = null;
     }
     this.alert.setPosition(s.x, s.y - 100);
+    if (this.dizzyStar && this.dizzyStar.visible) {
+      const t = this.scene.time.now / 160;
+      this.dizzyStar.setPosition(s.x + Math.cos(t) * 22, s.y - 96 + Math.sin(t) * 7).setRotation(t);
+    }
   }
 
   fire(time) {
     const d = this.def;
     const ang = this.view.aim;
     const m = this.view.muzzle();
-    this.scene.enemyBullets.fire(m.gx, m.gy, ang, d.bulletSpeed, d.range + 200, 1);
+    if (d.shot === 'rocket') {
+      const r = this.scene.enemyRockets.fire(m.gx, m.gy, ang, d.bulletSpeed, d.range + 200, 1);
+      if (r) r.blast = d.blast;
+      this.scene.fx.shake(70, 0.003);
+    } else {
+      this.scene.enemyBullets.fire(m.gx, m.gy, ang, d.bulletSpeed, d.range + 200, 1);
+    }
     this.scene.fx.muzzleFlash(m.x, m.y, ang);
     this.hideAlert();
     this.state = 'hold';
@@ -165,6 +238,7 @@ SB.Enemy = class {
     this.alive = false;
     this.hideAlert();
     this.alert.destroy();
+    if (this.dizzyStar) this.dizzyStar.destroy();
     this.sprite.disableBody(false, false);
     const fx = this.scene.fx;
     this.view.knockDown(fromAngle, {
