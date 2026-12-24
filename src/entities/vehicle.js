@@ -52,14 +52,9 @@ SB.Vehicle = class {
     const mag = Math.min(1, Math.hypot(c.x, c.y));
 
     if (this.flying) {
-      // Steer toward the stick. Heading out over the edge of the floor, it loops back toward
-      // the middle on its own for a moment (the stick is ignored until it has turned round).
-      let want = mag > 0.2 ? Math.atan2(c.y, c.x) : this.heading;
-      const b = this.scene.physics.world.bounds, m = 200, top = m + d.height;
-      const out = (s.x < m && Math.cos(this.heading) < 0) || (s.x > b.width - m && Math.cos(this.heading) > 0)
-        || (s.y < top && Math.sin(this.heading) < 0) || (s.y > b.height - m && Math.sin(this.heading) > 0);
-      if (out) this.returnUntil = time + 900;
-      if (time < (this.returnUntil || 0)) want = Math.atan2(b.height / 2 - s.y, b.width / 2 - s.x);
+      // Always steer toward the stick. Near an edge of the floor only the part pointing off
+      // the edge is dropped, so the plane turns to fly along the edge the way the stick leans.
+      const want = this.steer(mag > 0.2 ? Math.atan2(c.y, c.x) : this.heading);
       const before = this.heading;
       this.heading = Phaser.Math.Angle.RotateTo(this.heading, want, d.turnRate * dt);
       const turning = Phaser.Math.Angle.Wrap(this.heading - before) / (d.turnRate * dt || 1);
@@ -83,6 +78,23 @@ SB.Vehicle = class {
     const w = this.weapon;
     const wait = c.pressed ? w.tapRate : w.fireRate;
     if ((c.pressed || c.firing) && time - this.lastShot >= wait) this.shoot(time, targets);
+  }
+
+  // A direction like `a`, but never off a nearby edge of the floor.
+  steer(a) {
+    const s = this.sprite, b = this.scene.physics.world.bounds;
+    const m = 150, top = m + this.def.height;   // the plane is drawn above its shadow, so more room at the top
+    const clip = (x, y) => {
+      if ((s.x < m && x < 0) || (s.x > b.width - m && x > 0)) x = 0;
+      if ((s.y < top && y < 0) || (s.y > b.height - m && y > 0)) y = 0;
+      return [x, y];
+    };
+    let [x, y] = clip(Math.cos(a), Math.sin(a));
+    // Pushing straight at the edge: keep turning the way it's already going along it.
+    if (Math.hypot(x, y) < 0.25) [x, y] = clip(Math.cos(this.heading), Math.sin(this.heading));
+    // Still nothing (in a corner): head for the middle.
+    if (Math.hypot(x, y) < 0.25) { x = b.centerX - s.x; y = b.centerY - s.y; }
+    return Math.atan2(y, x);
   }
 
   sync(dt) {

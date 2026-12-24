@@ -1,4 +1,4 @@
-// Vehicles, used only in special levels (a level with `vehicle: '<id>'`).
+﻿// Vehicles, used only in special levels (a level with `vehicle: '<id>'`).
 // Times in ms, speeds in px/s, turn rates in rad/s. `gun` uses the same fields as SB.WEAPONS.
 SB.VEHICLES = {
   tank: {
@@ -27,7 +27,7 @@ SB.VEHICLES = {
     hpBonus: 2,
     speed: 330,           // full stick
     minSpeed: 170,        // it never stops: hands off, it keeps cruising
-    turnRate: 3.2,
+    turnRate: 4.2,
     bodyRadius: 34,
     height: 70,           // drawn this far above its shadow
     flying: true,         // passes over cover; nothing blocks it
