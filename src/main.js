@@ -19,6 +19,7 @@
       height: 720
     },
     input: { activePointers: 4 },
+    audio: { noAudio: true },   // sound effects use our own Web Audio code (src/audio/sound.js)
     physics: { default: 'arcade', arcade: { debug: false } },
     fps: { target: 60 },
     scene: [SB.BootScene, SB.TitleScene, SB.MapScene, SB.BarracksScene, SB.PlayScene, SB.PauseScene, SB.WinScene]
@@ -34,4 +35,9 @@
   if (portrait.addEventListener) portrait.addEventListener('change', check);
   else if (portrait.addListener) portrait.addListener(check);
   game.events.once('ready', check);
+
+  // Offline play where the browser allows it. Not needed for the game to work.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* optional */ }
+  }
 })();

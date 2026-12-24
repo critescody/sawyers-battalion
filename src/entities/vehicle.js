@@ -127,6 +127,7 @@ SB.Vehicle = class {
     const s = this.sprite;
     const pool = this.scene.playerBullets;
     const fx = this.scene.fx;
+    SB.Sound.play(this.flying ? 'shot' : 'cannon');
     if (this.flying) {
       // Guns point where the plane flies; assist only bends the bullets a little.
       const ang = this.heading + Phaser.Math.Clamp(Phaser.Math.Angle.Wrap(this.aimAngle(targets) - this.heading), -0.15, 0.15);
@@ -155,6 +156,7 @@ SB.Vehicle = class {
     if (this.dead || time < this.invulnUntil) return false;
     this.hp = Math.max(0, this.hp - 1);
     this.invulnUntil = time + this.def.invulnMs;
+    SB.Sound.play('hurt');
     for (const p of this.parts) p.setTint(0xff7070);
     this.scene.tweens.add({
       targets: this.parts, alpha: 0.4, duration: 90, yoyo: true, repeat: 3,
@@ -176,6 +178,7 @@ SB.Vehicle = class {
     s.disableBody(false, false);
     scene.tweens.killTweensOf(this.parts);
     for (const p of this.parts) p.setAlpha(1).setTint(0x777777);
+    SB.Sound.play('lose');
     if (this.flying) {
       // Spirals down onto its shadow, then bursts into confetti.
       scene.tweens.add({ targets: this.body, y: 0, angle: '+=540', scale: 0.6, duration: 900, ease: 'Quad.easeIn' });

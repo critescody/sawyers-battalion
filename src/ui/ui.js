@@ -32,6 +32,7 @@ SB.Button = class {
       this.setScale(1);
       if (!this.pressed) return;
       this.pressed = false;
+      SB.Sound.play('tap');
       if (opts.onTap) opts.onTap();
     });
     this.bg.on('pointerout', () => {

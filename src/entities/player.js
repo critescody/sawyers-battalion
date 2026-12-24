@@ -65,6 +65,7 @@ SB.Player = class {
     this.view.setAim(ang);
     const m = this.view.muzzle();
     const pool = this.scene.playerBullets;
+    SB.Sound.play(w.kind === 'flame' ? 'flame' : w.kind === 'rocket' ? 'rocket' : 'shot');
     if (w.kind === 'flame') {
       for (let i = 0; i < w.perShot; i++) {
         const a = ang + SB.rand(-w.spread, w.spread);
@@ -85,6 +86,7 @@ SB.Player = class {
     const v = this.view;
     this.hp = Math.max(0, this.hp - 1);
     this.invulnUntil = time + SB.PLAYER.invulnMs;
+    SB.Sound.play('hurt');
     v.setTint(0xff7070);
     this.scene.tweens.add({
       targets: v.c, alpha: 0.35, duration: 90, yoyo: true, repeat: 3,
@@ -107,6 +109,7 @@ SB.Player = class {
     this.view.c.setAlpha(1);
     this.view.clearTint();
     const fx = this.scene.fx;
-    this.view.knockDown(fromAngle, { push: SB.freeSlide(this.scene, this.sprite.x, this.sprite.y, fromAngle, 40), onLand: (x, y) => { fx.burst(x, y - 10, 8); fx.shake(120, 0.006); } });
+    this.view.knockDown(fromAngle, { push: SB.freeSlide(this.scene, this.sprite.x, this.sprite.y, fromAngle, 40), onLand: (x, y) => { fx.burst(x, y - 10, 8); fx.shake(120, 0.006); SB.Sound.play('clack'); } });
+    SB.Sound.play('lose');
   }
 };

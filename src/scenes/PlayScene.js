@@ -167,6 +167,7 @@
       const k = x === this.player.sprite ? y : x;
       if (!k.active || this.player.dead) return;
       k.disableBody(true, true);
+      SB.Sound.play('pickup');
       if (k.kind === 'heart') {
         this.player.heal(1);
         this.hud.setHp(this.player.hp);
@@ -191,7 +192,7 @@
     this.hud.setWave(this.waveIndex + 1, waves.length);
     const hard = this.waveHardness();
     this.time.delayedCall(wave.delay || 1000, () => {
-      if (last && waves.length > 1 && !this.over) this.fx.banner('LAST WAVE!', '#ff8c42');
+      if (last && waves.length > 1 && !this.over) { this.fx.banner('LAST WAVE!', '#ff8c42'); SB.Sound.play('alert'); }
       wave.enemies.forEach((e, i) => {
         this.time.delayedCall(i * 350, () => {
           if (!this.over) this.enemies.push(new SB.Enemy(this, e.type, e.from, e.to, hard));
@@ -220,7 +221,7 @@
 
     this.waveLeft--;
     if (this.waveLeft === 0 && !this.over) {
-      if (this.waveIndex < this.level.waves.length - 1) this.fx.banner('WAVE CLEAR!');
+      if (this.waveIndex < this.level.waves.length - 1) { this.fx.banner('WAVE CLEAR!'); SB.Sound.play('wave'); }
       const p = this.player.sprite;
       this.fx.burst(p.x, p.y, 40);
       this.nextWave();
@@ -235,7 +236,7 @@
     this.fx.burst(t.x, t.y - 50, 30);
     this.fx.popStar(t.x, t.y - 100);
     if (t.castle) this.fx.crumble(t);
-    else this.fx.tipOver(t, fromAngle);
+    else { this.fx.tipOver(t, fromAngle); SB.Sound.play('target'); }
     if (this.targetsHit === this.targetTotal) this.fx.banner(t.castle ? 'ALL CASTLES!' : 'ALL TARGETS!', '#ff8cf0');
   }
 
@@ -282,6 +283,7 @@
   showFlag() {
     const { flag, flagRing } = this.arena;
     this.fx.banner('GET THE FLAG!', '#7cff6b');
+    SB.Sound.play('flag');
     flag.setVisible(true).setScale(0);
     this.tweens.add({ targets: flag, scale: 1, duration: 500, ease: 'Back.easeOut' });
     flagRing.setVisible(true);
@@ -311,6 +313,7 @@
 
     this.player.sprite.body.setVelocity(0, 0);
     this.fx.burst(this.player.sprite.x, this.player.sprite.y, 60);
+    SB.Sound.play('win');
     this.time.delayedCall(400, () => {
       this.scene.pause();
       this.scene.launch('Win', {

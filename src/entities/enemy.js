@@ -200,9 +200,11 @@ SB.Enemy = class {
     this.scene.physics.velocityFromRotation(this.heading + Math.PI, d.bounce, s.body.velocity);
     this.scene.time.delayedCall(180, () => { if (this.alive) s.body.setVelocity(0, 0); });
     this.dizzyStar.setVisible(true);
+    SB.Sound.play('boing');
   }
 
   showAlert() {
+    SB.Sound.play('alert');
     this.alert.setVisible(true).setScale(0.6);
     this.scene.tweens.add({ targets: this.alert, scale: 1.1, duration: 220, yoyo: true, repeat: -1 });
   }
@@ -231,9 +233,11 @@ SB.Enemy = class {
     if (d.shot === 'rocket') {
       const r = this.scene.enemyRockets.fire(m.gx, m.gy, ang, d.bulletSpeed, d.range + 200, 1);
       if (r) r.blast = d.blast;
+      SB.Sound.play('erocket');
       this.scene.fx.shake(70, 0.003);
     } else {
       this.scene.enemyBullets.fire(m.gx, m.gy, ang, d.bulletSpeed, d.range + 200, 1);
+      SB.Sound.play('eshot');
     }
     this.scene.fx.muzzleFlash(m.x, m.y, ang);
     this.hideAlert();
@@ -255,6 +259,7 @@ SB.Enemy = class {
 
   knockDown(fromAngle) {
     this.alive = false;
+    SB.Sound.play('hit');
     this.hideAlert();
     this.alert.destroy();
     if (this.dizzyStar) this.dizzyStar.destroy();
@@ -262,7 +267,7 @@ SB.Enemy = class {
     const fx = this.scene.fx;
     this.view.knockDown(fromAngle, {
       push: SB.freeSlide(this.scene, this.sprite.x, this.sprite.y, fromAngle, SB.rand(34, 48)),
-      onLand: (x, y) => { fx.burst(x, y - 10, 8); fx.shake(60, 0.003); },
+      onLand: (x, y) => { fx.burst(x, y - 10, 8); fx.shake(60, 0.003); SB.Sound.play('clack'); },
       onDone: () => this.sprite.destroy()
     });
     this.scene.onEnemyDown(this);

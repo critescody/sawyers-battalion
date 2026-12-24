@@ -69,6 +69,7 @@ SB.Effects = class {
   // Bazooka blast: flash ring, lots of confetti, a bigger shake. (x, y) is the ground point.
   explosion(x, y, radius) {
     const scene = this.scene;
+    SB.Sound.play('boom');
     const img = scene.add.image(x, y - 20, 'blast').setDepth(SB.DEPTH.fx).setScale(0.2);
     scene.tweens.add({
       targets: img, scale: (radius * 2) / 128, alpha: { from: 1, to: 0 }, duration: 380, ease: 'Cubic.easeOut',
@@ -81,6 +82,7 @@ SB.Effects = class {
   // Sandcastle collapses into a heap of sand.
   crumble(t) {
     const scene = this.scene;
+    SB.Sound.play('crumble');
     t.setDepth(SB.DEPTH.down + t.y / 10000);
     for (let i = 0; i < 3; i++) this.burst(t.x + SB.rand(-50, 50), t.y - SB.rand(20, 90), 14);
     scene.tweens.add({ targets: t, scaleY: 0.22, scaleX: 1.2, duration: 450, ease: 'Bounce.easeOut' });

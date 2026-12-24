@@ -46,6 +46,15 @@ SB.WinScene = class extends Phaser.Scene {
     this.goTo = nextId ? ['Play', { level: nextId }] : ['Map'];
 
     this.nextBtn = this.add.image(w / 2, h * 0.86, 'btn_next').setScale(0).setDepth(50);
+
+    // Progress to the next rank: its hat, then stars so far / stars needed.
+    const nr = SB.Progress.nextRank(save);
+    if (nr) {
+      const x = Math.max(150, w * 0.16), y = h * 0.86;
+      this.add.image(x - 80, y, nr.hat).setScale(2);
+      this.add.image(x, y, 'star').setScale(0.55);
+      SB.UI.text(this, x + 30, y, SB.Progress.totalStars(save) + '/' + nr.stars, 44).setOrigin(0, 0.5);
+    }
     this.input.on('pointerdown', () => this.tap());
     if (this.input.keyboard) {
       this.input.keyboard.on('keydown-SPACE', () => this.tap());
@@ -81,6 +90,7 @@ SB.WinScene = class extends Phaser.Scene {
         this.time.delayedCall(400 + i * 450, () => {
           this.tweens.add({ targets: stars[i], scale: 3.2, angle: 360, duration: 450, ease: 'Back.easeOut' });
           this.confetti.explode(50, this.cx + (i - 1) * 210, this.cy - 20);
+          SB.Sound.play('star', i);
         });
       }),
       finish: () => got.forEach((earned, i) => { if (earned) stars[i].setScale(3.2).setAngle(0); })
@@ -102,6 +112,7 @@ SB.WinScene = class extends Phaser.Scene {
         this.tweens.add({ targets: icon, scale: 2.4, duration: 500, ease: 'Back.easeOut' });
         this.tweens.add({ targets: word, scale: 1.2, duration: 300, yoyo: true, repeat: 2 });
         this.confetti.explode(90, this.cx, this.cy);
+        SB.Sound.play('unlock');
       },
       finish: () => icon.setScale(2.4)
     };
@@ -126,6 +137,7 @@ SB.WinScene = class extends Phaser.Scene {
         guy.hat.y -= 120;
         this.tweens.add({ targets: guy.hat, y: SB.SOLDIER.headY, scale: 1, duration: 600, ease: 'Bounce.easeOut' });
         this.tweens.add({ targets: name, scale: { from: 0, to: 1 }, duration: 400, delay: 400, ease: 'Back.easeOut' });
+        SB.Sound.play('promo');
         this.time.delayedCall(600, () => this.confetti.explode(120, this.cx, this.cy));
       },
       finish: () => {
