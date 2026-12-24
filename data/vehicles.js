@@ -3,7 +3,7 @@
 SB.VEHICLES = {
   tank: {
     hpBonus: 4,           // extra hearts on top of the rank's
-    speed: 200,
+    speed: 300,           // quicker than a soldier on foot (260)
     turnRate: 7,          // how fast the hull swings round to the stick direction
     bodyRadius: 46,
     crush: true,          // drives over tan soldiers and sandcastles

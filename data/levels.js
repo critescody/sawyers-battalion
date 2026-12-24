@@ -218,50 +218,86 @@ SB.LEVELS = {
     name: 'Sandbox Tank Assault',
     vehicle: 'tank',
     targetKind: 'castle',     // the bonus targets are sandcastles to smash
-    width: 3400,
-    height: 1300,
+    width: 5200,
+    height: 2000,
     floor: 'sand',
-    start: [260, 650],
-    flag: [3200, 650],
+    start: [300, 1000],
+    flag: [4950, 1000],
     decor: [],
     props: [
-      { kind: 'sandhillL', x: 800, y: 300 },
-      { kind: 'bucket', x: 850, y: 1000 },
-      { kind: 'ball', x: 1500, y: 650 },
-      { kind: 'shovel', x: 2050, y: 230 },
-      { kind: 'sandhill', x: 2100, y: 1020 },
-      { kind: 'bucketBlue', x: 2700, y: 450 },
-      { kind: 'sandhillS', x: 2750, y: 980 }
+      {kind: 'sandhill', x: 661, y: 369},
+      {kind: 'ball', x: 684, y: 825},
+      {kind: 'bucketBlue', x: 559, y: 1535},
+      {kind: 'ball', x: 1211, y: 439},
+      {kind: 'sandhillL', x: 1073, y: 1030},
+      {kind: 'rake', x: 1058, y: 1743},
+      {kind: 'ball', x: 1583, y: 435},
+      {kind: 'rake', x: 1556, y: 1101},
+      {kind: 'rake', x: 1519, y: 1631},
+      {kind: 'bucket', x: 2123, y: 279},
+      {kind: 'rake', x: 2171, y: 1187},
+      {kind: 'ball', x: 2085, y: 1641},
+      {kind: 'rake', x: 2544, y: 372},
+      {kind: 'sandhill', x: 2597, y: 848},
+      {kind: 'ball', x: 2744, y: 1377},
+      {kind: 'sandhillS', x: 3248, y: 456},
+      {kind: 'sandhillL', x: 3053, y: 922},
+      {kind: 'sandhill', x: 3179, y: 1628},
+      {kind: 'sandhillS', x: 3677, y: 570},
+      {kind: 'rake', x: 3699, y: 1240},
+      {kind: 'ball', x: 3566, y: 1656},
+      {kind: 'sandhillS', x: 4079, y: 602},
+      {kind: 'ball', x: 4260, y: 1166},
+      {kind: 'ball', x: 4009, y: 1566},
+      {kind: 'shovel', x: 4730, y: 424},
+      {kind: 'ball', x: 4620, y: 832},
+      {kind: 'shovel', x: 4724, y: 1770}
     ],
-    targets: [[1150, 600], [1700, 1080], [2400, 650], [2950, 250]],
+    targets: [[695, 1191], [1843, 702], [2478, 1611], [4652, 1271]],
     pickups: [
-      { kind: 'heart', x: 1500, y: 180 },
-      { kind: 'heart', x: 2500, y: 1150 }
+      {kind: 'heart', x: 2143, y: 591},
+      {kind: 'heart', x: 3117, y: 1284},
+      {kind: 'heart', x: 3596, y: 882}
     ],
     waves: [
       { delay: 900, enemies: [
-        { type: 'rifleman', from: [950, 320], to: [980, 450] },
-        { type: 'rifleman', from: [960, 980], to: [980, 850] },
-        { type: 'runner', from: [920, 330], to: [900, 500] }
+        {type: 'rifleman', from: [1580, 1181], to: [1408, 1298]},
+        {type: 'rifleman', from: [1171, 564], to: [1096, 622]},
+        {type: 'runner', from: [1479, 1711], to: [1292, 1826]}
       ] },
       { delay: 1500, enemies: [
-        { type: 'rifleman', from: [1620, 650], to: [1650, 520] },
-        { type: 'bazooka', from: [1620, 700], to: [1660, 820] },
-        { type: 'runner', from: [1380, 650], to: [1300, 760] },
-        { type: 'runner', from: [1500, 520], to: [1450, 420] }
+        {type: 'rifleman', from: [1605, 1181], to: [1479, 1306]},
+        {type: 'runner', from: [1554, 560], to: [1453, 630]},
+        {type: 'runner', from: [1496, 1711], to: [1364, 1780]},
+        {type: 'bazooka', from: [2094, 389], to: [1993, 448]}
       ] },
       { delay: 1500, enemies: [
-        { type: 'rifleman', from: [2050, 300], to: [2000, 420] },
-        { type: 'rifleman', from: [2230, 1000], to: [2230, 880] },
-        { type: 'bazooka', from: [2150, 280], to: [2200, 380] },
-        { type: 'runner', from: [2100, 900], to: [2000, 820] }
+        {type: 'rifleman', from: [2649, 1018], to: [2452, 1091]},
+        {type: 'rifleman', from: [2121, 1267], to: [1994, 1321]},
+        {type: 'bazooka', from: [3016, 1112], to: [2864, 1201]},
+        {type: 'runner', from: [2720, 1502], to: [2623, 1577]}
       ] },
       { delay: 1500, enemies: [
-        { type: 'bazooka', from: [2800, 450], to: [2820, 580] },
-        { type: 'rifleman', from: [2600, 450], to: [2580, 350] },
-        { type: 'rifleman', from: [2850, 980], to: [2850, 860] },
-        { type: 'runner', from: [2650, 950], to: [2600, 820] },
-        { type: 'runner', from: [2750, 560], to: [2700, 700] }
+        {type: 'bazooka', from: [3711, 720], to: [3552, 783]},
+        {type: 'rifleman', from: [3269, 606], to: [3147, 662]},
+        {type: 'runner', from: [3113, 1112], to: [2939, 1181]},
+        {type: 'runner', from: [3585, 1781], to: [3455, 1875]},
+        {type: 'rifleman', from: [3731, 1320], to: [3562, 1366]}
+      ] },
+      { delay: 1500, enemies: [
+        {type: 'rifleman', from: [3721, 720], to: [3618, 791]},
+        {type: 'bazooka', from: [3770, 1320], to: [3665, 1424]},
+        {type: 'bazooka', from: [4301, 1291], to: [4125, 1394]},
+        {type: 'runner', from: [4035, 752], to: [3944, 886]},
+        {type: 'runner', from: [3997, 1691], to: [3937, 1780]}
+      ] },
+      { delay: 1500, enemies: [
+        {type: 'bazooka', from: [4601, 957], to: [4535, 1049]},
+        {type: 'rifleman', from: [4733, 499], to: [4633, 543]},
+        {type: 'rifleman', from: [4774, 1695], to: [4660, 1622]},
+        {type: 'runner', from: [4648, 957], to: [4538, 1006]},
+        {type: 'runner', from: [4686, 499], to: [4538, 602]},
+        {type: 'bazooka', from: [4673, 1695], to: [4574, 1570]}
       ] }
     ]
   },
@@ -269,60 +305,98 @@ SB.LEVELS = {
   bed_plane: {
     name: 'Bedroom Air Raid',
     vehicle: 'plane',
-    width: 3800,
-    height: 1400,
+    width: 6400,
+    height: 2600,
     floor: 'carpet',
-    start: [250, 700],
-    flag: [3550, 700],
+    start: [300, 1300],
+    flag: [6100, 1300],
     decor: [
-      { kind: 'sock', x: 900, y: 1150 },
-      { kind: 'sock', x: 2600, y: 250 }
+      { kind: 'sock', x: 1500, y: 2300 },
+      { kind: 'sock', x: 4200, y: 300 }
     ],
     props: [
-      { kind: 'shoe', x: 700, y: 350 },
-      { kind: 'block', x: 1100, y: 900 },
-      { kind: 'toycar', x: 1500, y: 450 },
-      { kind: 'dustbunnyL', x: 1900, y: 1000 },
-      { kind: 'slipper', x: 2300, y: 600 },
-      { kind: 'block', x: 2700, y: 1050 },
-      { kind: 'shoe', x: 3100, y: 400 },
-      { kind: 'dustbunny', x: 3300, y: 1000 }
+      {kind: 'toycar', x: 516, y: 884},
+      {kind: 'shoe', x: 554, y: 1628},
+      {kind: 'toycar', x: 449, y: 2034},
+      {kind: 'block', x: 1195, y: 428},
+      {kind: 'block', x: 1266, y: 1371},
+      {kind: 'dustbunnyL', x: 1179, y: 2003},
+      {kind: 'dustbunny', x: 1882, y: 1203},
+      {kind: 'slipper', x: 1846, y: 1796},
+      {kind: 'block', x: 1536, y: 2364},
+      {kind: 'toycar', x: 2457, y: 211},
+      {kind: 'dustbunnyL', x: 2350, y: 1083},
+      {kind: 'dustbunnyL', x: 2303, y: 1756},
+      {kind: 'toycar', x: 2436, y: 2166},
+      {kind: 'toycar', x: 2927, y: 956},
+      {kind: 'shoe', x: 2874, y: 1439},
+      {kind: 'block', x: 3101, y: 1984},
+      {kind: 'dustbunnyL', x: 3600, y: 463},
+      {kind: 'dustbunnyL', x: 3548, y: 1013},
+      {kind: 'block', x: 3380, y: 1793},
+      {kind: 'dustbunny', x: 3399, y: 2301},
+      {kind: 'dustbunnyL', x: 4063, y: 441},
+      {kind: 'shoe', x: 4159, y: 1182},
+      {kind: 'dustbunny', x: 4001, y: 1741},
+      {kind: 'slipper', x: 4169, y: 2077},
+      {kind: 'block', x: 4648, y: 899},
+      {kind: 'toycar', x: 4692, y: 1569},
+      {kind: 'toycar', x: 4653, y: 1989},
+      {kind: 'dustbunny', x: 5228, y: 463},
+      {kind: 'dustbunny', x: 5176, y: 844},
+      {kind: 'toycar', x: 5127, y: 1593},
+      {kind: 'toycar', x: 5116, y: 2316},
+      {kind: 'dustbunny', x: 5699, y: 345},
+      {kind: 'toycar', x: 5815, y: 987}
     ],
-    targets: [[1300, 200], [2100, 1250], [3400, 250]],
+    targets: [[1735, 822], [2128, 1424], [4395, 486], [5421, 1726]],
     pickups: [
-      { kind: 'heart', x: 1700, y: 750 },
-      { kind: 'heart', x: 2900, y: 700 }
+      {kind: 'heart', x: 2066, y: 697},
+      {kind: 'heart', x: 3599, y: 2007},
+      {kind: 'heart', x: 4363, y: 749}
     ],
     waves: [
       { delay: 900, enemies: [
-        { type: 'rifleman', from: [850, 350], to: [900, 480] },
-        { type: 'rifleman', from: [1220, 900], to: [1250, 780] },
-        { type: 'rifleman', from: [800, 450], to: [760, 560] }
+        {type: 'rifleman', from: [1175, 533], to: [1103, 625]},
+        {type: 'rifleman', from: [1904, 1318], to: [1706, 1411]},
+        {type: 'rifleman', from: [1562, 2259], to: [1436, 2153]}
       ] },
-      { delay: 1300, enemies: [
-        { type: 'rifleman', from: [1500, 560], to: [1520, 680] },
-        { type: 'bazooka', from: [1650, 450], to: [1700, 560] },
-        { type: 'rifleman', from: [1350, 450], to: [1300, 330] },
-        { type: 'rifleman', from: [1500, 350], to: [1560, 250] }
+      { delay: 1500, enemies: [
+        {type: 'rifleman', from: [1903, 1318], to: [1842, 1359]},
+        {type: 'rifleman', from: [2304, 1886], to: [2244, 1977]},
+        {type: 'bazooka', from: [2359, 1213], to: [2228, 1302]},
+        {type: 'rifleman', from: [1815, 1891], to: [1727, 2011]}
       ] },
-      { delay: 1300, enemies: [
-        { type: 'rifleman', from: [1950, 880], to: [1900, 780] },
-        { type: 'rifleman', from: [2050, 1000], to: [2150, 1000] },
-        { type: 'bazooka', from: [1780, 1000], to: [1700, 1100] },
-        { type: 'rifleman', from: [2300, 680], to: [2300, 800] }
+      { delay: 1500, enemies: [
+        {type: 'rifleman', from: [3356, 1898], to: [3220, 2000]},
+        {type: 'bazooka', from: [2895, 1539], to: [2820, 1592]},
+        {type: 'rifleman', from: [3514, 1143], to: [3439, 1265]},
+        {type: 'rifleman', from: [3390, 2186], to: [3244, 2051]},
+        {type: 'rifleman', from: [3565, 593], to: [3402, 720]}
       ] },
-      { delay: 1300, enemies: [
-        { type: 'bazooka', from: [2440, 600], to: [2480, 500] },
-        { type: 'rifleman', from: [2160, 600], to: [2150, 480] },
-        { type: 'rifleman', from: [2820, 1050], to: [2850, 930] },
-        { type: 'rifleman', from: [2700, 950], to: [2650, 850] }
+      { delay: 1500, enemies: [
+        {type: 'bazooka', from: [3618, 593], to: [3517, 672]},
+        {type: 'rifleman', from: [4199, 1282], to: [4126, 1369]},
+        {type: 'rifleman', from: [3559, 1143], to: [3396, 1240]},
+        {type: 'bazooka', from: [4205, 2172], to: [4098, 2258]},
+        {type: 'rifleman', from: [4103, 571], to: [4025, 624]}
       ] },
-      { delay: 1300, enemies: [
-        { type: 'bazooka', from: [3100, 500], to: [3050, 620] },
-        { type: 'rifleman', from: [3250, 400], to: [3300, 520] },
-        { type: 'rifleman', from: [3300, 900], to: [3250, 800] },
-        { type: 'bazooka', from: [3400, 1000], to: [3450, 900] },
-        { type: 'rifleman', from: [2950, 400], to: [2900, 300] }
+      { delay: 1500, enemies: [
+        {type: 'rifleman', from: [5196, 578], to: [5015, 625]},
+        {type: 'rifleman', from: [4727, 1669], to: [4612, 1753]},
+        {type: 'bazooka', from: [4671, 2089], to: [4609, 2222]},
+        {type: 'rifleman', from: [5114, 1693], to: [5045, 1767]},
+        {type: 'rifleman', from: [5089, 2216], to: [4970, 2110]},
+        {type: 'bazooka', from: [4671, 1004], to: [4519, 1081]}
+      ] },
+      { delay: 1500, enemies: [
+        {type: 'bazooka', from: [5733, 460], to: [5568, 512]},
+        {type: 'rifleman', from: [5775, 1087], to: [5713, 1134]},
+        {type: 'bazooka', from: [5662, 460], to: [5589, 593]},
+        {type: 'rifleman', from: [5836, 1087], to: [5676, 1155]},
+        {type: 'rifleman', from: [5709, 460], to: [5647, 599]},
+        {type: 'bazooka', from: [5784, 1087], to: [5616, 1205]},
+        {type: 'rifleman', from: [5720, 460], to: [5548, 541]}
       ] }
     ]
   }

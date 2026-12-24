@@ -128,7 +128,7 @@ SB.Enemy = class {
     } else if (this.state === 'hold') {
       if (dist > d.range + 100) {
         // Player is far away: walk toward them and make this the new post.
-        this.scene.physics.velocityFromRotation(toPlayer, d.speed, s.body.velocity);
+        this.scene.physics.velocityFromRotation(this.detour(time, toPlayer), d.speed, s.body.velocity);
         this.postX = s.x;
         this.postY = s.y;
       } else {
@@ -154,7 +154,7 @@ SB.Enemy = class {
     const d = this.def;
     const s = this.sprite;
     if (this.state === 'hold') {
-      if (dist > 700) this.scene.physics.velocityFromRotation(toPlayer, d.speed, s.body.velocity);
+      if (dist > 700) this.scene.physics.velocityFromRotation(this.detour(time, toPlayer), d.speed, s.body.velocity);
       else s.body.setVelocity(0, 0);
       this.turnTo(toPlayer, 0.1);
       if (time >= this.nextAim && dist < 700 && !player.dead) {
@@ -183,6 +183,16 @@ SB.Enemy = class {
         this.rest(time, 900);
       }
     }
+  }
+
+  // Walking toward `angle`, but bumped into cover: sidestep along it for a moment, then try again.
+  detour(time, angle) {
+    const b = this.sprite.body;
+    if (time > (this.detourUntil || 0) && !(b.touching.none && b.blocked.none)) {
+      this.detourUntil = time + 900;
+      this.detourSide = Math.random() < 0.5 ? -1 : 1;
+    }
+    return time < (this.detourUntil || 0) ? angle + this.detourSide * 1.3 : angle;
   }
 
   rest(time, wait) {
