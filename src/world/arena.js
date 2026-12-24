@@ -31,6 +31,8 @@ SB.buildArena = function (scene, L) {
   scene.add.tileSprite(0, 0, L.width, L.height, L.floor).setOrigin(0).setDepth(SB.DEPTH.floor);
   scene.add.graphics().lineStyle(24, (SB.FLOORS[L.floor] || SB.FLOORS.wood).edge, 1).strokeRect(0, 0, L.width, L.height).setDepth(SB.DEPTH.floor);
 
+  SB.drawGround(scene, L);
+
   for (const d of L.decor || []) {
     scene.add.image(d.x, d.y, 'decor_' + d.kind).setDepth(SB.DEPTH.decor);
   }
