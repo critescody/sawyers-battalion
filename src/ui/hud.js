@@ -1,4 +1,4 @@
-﻿// In-play HUD: hearts, bonus-target counter, flag arrow, pause button, version.
+﻿// In-play HUD: hearts, bonus-target counter, wave counter, flag arrow, pause button, version.
 SB.Hud = class {
   constructor(scene, maxHp, targetCount, onPause) {
     this.scene = scene;
@@ -16,6 +16,10 @@ SB.Hud = class {
     }).setOrigin(0, 0.5));
     this.targetCount = targetCount;
     this.setTargets(0);
+
+    this.waveText = fixed(scene.add.text(0, 52, '', {
+      fontFamily: SB.FONT, fontSize: '44px', color: '#ffffff', stroke: '#000000', strokeThickness: 8
+    }).setOrigin(1, 0.5));
 
     this.pauseBtn = new SB.Button(scene, 0, 0, { icon: 'icon_pause', size: 84, color: 0x5d6d7e, onTap: onPause })
       .setScrollFactor(0).setDepth(SB.DEPTH.hud + 2);
@@ -35,6 +39,7 @@ SB.Hud = class {
     this.targetIcon.setX(tx);
     this.targetText.setX(tx + 34);
     this.pauseBtn.setPosition(w - 56, 52);
+    this.waveText.setX(w - 120);
     this.ver.setPosition(w - 20, h - 8);
   }
 
@@ -46,6 +51,12 @@ SB.Hud = class {
         this.scene.tweens.add({ targets: img, scale: { from: 1.6, to: 1 }, duration: 250 });
       }
     });
+  }
+
+  // "WAVE 2/5"; after the last wave it turns green.
+  setWave(n, total, cleared) {
+    this.waveText.setText('WAVE ' + n + '/' + total).setColor(cleared ? '#7cff6b' : '#ffffff');
+    this.scene.tweens.add({ targets: this.waveText, scale: { from: 1.5, to: 1 }, duration: 300, ease: 'Back.easeOut' });
   }
 
   setTargets(n) {

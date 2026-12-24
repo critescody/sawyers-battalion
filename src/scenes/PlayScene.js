@@ -181,18 +181,32 @@
     this.waveIndex++;
     const waves = this.level.waves;
     if (this.waveIndex >= waves.length) {
+      this.hud.setWave(waves.length, waves.length, true);
       this.showFlag();
       return;
     }
     const wave = waves[this.waveIndex];
+    const last = this.waveIndex === waves.length - 1;
     this.waveLeft = wave.enemies.length;
+    this.hud.setWave(this.waveIndex + 1, waves.length);
+    const hard = this.waveHardness();
     this.time.delayedCall(wave.delay || 1000, () => {
+      if (last && waves.length > 1 && !this.over) this.fx.banner('LAST WAVE!', '#ff8c42');
       wave.enemies.forEach((e, i) => {
         this.time.delayedCall(i * 350, () => {
-          if (!this.over) this.enemies.push(new SB.Enemy(this, e.type, e.from, e.to));
+          if (!this.over) this.enemies.push(new SB.Enemy(this, e.type, e.from, e.to, hard));
         });
       });
     });
+  }
+
+  // 0 for the first wave; rises through the level up to a cap that is higher in later
+  // levels (kitchen 1 tops out gently, the last level reaches the full amount).
+  waveHardness() {
+    const n = this.level.waves.length;
+    const lv = SB.LEVEL_ORDER.indexOf(this.levelId) / Math.max(1, SB.LEVEL_ORDER.length - 1);
+    const cap = this.level.hardness !== undefined ? this.level.hardness : 0.35 + 0.65 * lv;
+    return n > 1 ? cap * (this.waveIndex / (n - 1)) : 0;
   }
 
   onEnemyDown(enemy) {

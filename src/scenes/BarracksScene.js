@@ -32,6 +32,11 @@ SB.BarracksScene = class extends Phaser.Scene {
       const x = lx + (i - 1.5) * 90, y = h * 0.88;
       this.add.image(x, y, r.hat).setScale(2.2).setTint(i <= rankI ? 0xffffff : 0x222222).setAlpha(i <= rankI ? 1 : 0.5);
       if (i === rankI) this.add.graphics().lineStyle(5, 0xffd400, 1).strokeRoundedRect(x - 42, y - 36, 84, 72, 14);
+      if (i > rankI) {
+        // Stars needed for this rank, over its dark hat.
+        this.add.image(x - 16, y + 4, 'star').setScale(0.42);
+        SB.UI.text(this, x + 16, y + 4, String(r.stars), 34);
+      }
     });
 
     // Right: weapon cards.

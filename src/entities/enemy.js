@@ -5,8 +5,9 @@
 //   or bump into the player -> dizzy -> hold ...
 // `sprite` is an invisible physics body at the feet; `view` is what you see.
 SB.Enemy = class {
-  constructor(scene, type, from, to) {
-    const d = SB.ENEMIES[type];
+  // hard: 0..1, how much tougher than its data this one is (later waves and levels are harder).
+  constructor(scene, type, from, to, hard) {
+    const d = SB.Enemy.toughen(SB.ENEMIES[type], hard || 0);
     this.scene = scene;
     this.def = d;
     this.hp = d.hp;
@@ -39,6 +40,24 @@ SB.Enemy = class {
     this.stateEnd = now + 4000;
     this.nextAim = Infinity;
     this.sync(0);
+  }
+
+  // A copy of an enemy's data made tougher: shoots and charges more often and faster, moves
+  // quicker. The "!" warning shrinks least, so there's always time to react.
+  static toughen(d, k) {
+    if (!k) return d;
+    const t = Object.assign({}, d);
+    const less = (v, by) => v && v * (1 - by * k);
+    const more = (v, by) => v && v * (1 + by * k);
+    t.cooldownMin = less(d.cooldownMin, 0.4);
+    t.cooldownMax = less(d.cooldownMax, 0.4);
+    t.firstShotDelay = less(d.firstShotDelay, 0.4);
+    t.aimTime = less(d.aimTime, 0.2);
+    t.windup = less(d.windup, 0.2);
+    t.bulletSpeed = more(d.bulletSpeed, 0.3);
+    t.speed = more(d.speed, 0.3);
+    t.chargeSpeed = more(d.chargeSpeed, 0.2);
+    return t;
   }
 
   // The prop whose edge is within 120px of point p, if any.

@@ -1,7 +1,8 @@
-// Ranks by number of levels completed. hp = hearts. hat = texture drawn in src/art/soldier.js.
+﻿// Ranks by total stars earned (best stars per level, max 3 each). hp = hearts.
+// hat = texture drawn in src/art/soldier.js.
 SB.RANKS = [
-  { name: 'PRIVATE',  levels: 0, hp: 6, hat: 'hat_helmet' },
-  { name: 'SERGEANT', levels: 2, hp: 7, hat: 'hat_beret' },
-  { name: 'CAPTAIN',  levels: 4, hp: 8, hat: 'hat_cap' },
-  { name: 'GENERAL',  levels: 6, hp: 9, hat: 'hat_general' }
+  { name: 'PRIVATE',  stars: 0,  hp: 6, hat: 'hat_helmet' },
+  { name: 'SERGEANT', stars: 5,  hp: 7, hat: 'hat_beret' },
+  { name: 'CAPTAIN',  stars: 10, hp: 8, hat: 'hat_cap' },
+  { name: 'GENERAL',  stars: 15, hp: 9, hat: 'hat_general' }
 ];

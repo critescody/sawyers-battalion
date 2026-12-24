@@ -25,6 +25,7 @@ SB.Save = (function () {
     if (typeof d.sound === 'boolean') out.sound = d.sound;
     // A weapon that isn't unlocked (e.g. after a hand-edited save) falls back to the rifle.
     if (!SB.Progress.weaponUnlocked(out, out.weapon)) out.weapon = 'rifle';
+    out.rankSeen = Math.min(out.rankSeen, SB.Progress.rankIndex(out));
     return out;
   }
 
@@ -68,10 +69,14 @@ SB.Progress = {
     return Object.values(save.levels).filter((l) => l.stars > 0).length;
   },
   rankIndex(save) {
-    const done = this.levelsDone(save);
+    const stars = this.totalStars(save);
     let r = 0;
-    SB.RANKS.forEach((rank, i) => { if (done >= rank.levels) r = i; });
+    SB.RANKS.forEach((rank, i) => { if (stars >= rank.stars) r = i; });
     return r;
+  },
+  // The next rank up, or null at the top.
+  nextRank(save) {
+    return SB.RANKS[this.rankIndex(save) + 1] || null;
   },
   rank(save) {
     return SB.RANKS[this.rankIndex(save)];
