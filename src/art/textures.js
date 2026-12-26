@@ -1,4 +1,4 @@
-﻿// All art is drawn here in code. Textures face right (angle 0 = east).
+// All art is drawn here in code. Textures face right (angle 0 = east).
 // Soldiers are in art/soldier.js, household objects in art/props.js.
 SB.COLORS = {
   green: { main: 0x3f8f3a, dark: 0x2a6326, light: 0x8fe07f },

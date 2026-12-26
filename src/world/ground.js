@@ -30,8 +30,9 @@ SB.drawGround = function (scene, L) {
     scene.add.tileSprite(ax, ay, len, tex.height, theme.path).setOrigin(0, 0.5).setRotation(ang).setDepth(D + 0.1);
     // Arrows along the way, pointing toward the flag.
     for (let d = 260; d < len - 200; d += 520) {
-      scene.add.image(ax + Math.cos(ang) * d, ay + Math.sin(ang) * d, 'g_arrow')
-        .setRotation(ang).setTint(theme.arrow).setAlpha(0.8).setDepth(D + 0.3);
+      const arrow = scene.add.image(ax + Math.cos(ang) * d, ay + Math.sin(ang) * d, theme.arrowKey || 'g_arrow')
+        .setRotation(ang).setDepth(D + 0.3);
+      if (theme.arrow !== undefined) arrow.setTint(theme.arrow).setAlpha(0.8);
     }
   }
   for (const [x, y] of pts.slice(1, -1)) scene.add.image(x, y, theme.bend).setDepth(D + 0.2);

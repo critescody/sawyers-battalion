@@ -1,4 +1,4 @@
-﻿// Builds a level's table, decor, cover, bonus targets, pickups and (hidden) flag from data.
+// Builds a level's table, decor, cover, bonus targets, pickups and (hidden) flag from data.
 
 // Centres a static body on its image. Static bodies ignore setCircle offsets, so place them by hand.
 SB.fitStatic = function (scene, img, shape, w, h) {
@@ -27,6 +27,7 @@ SB.freeSlide = function (scene, x, y, dir, max) {
 };
 
 SB.buildArena = function (scene, L) {
+  SB.prepareLevelArt(scene, L);
   scene.physics.world.setBounds(0, 0, L.width, L.height);
   scene.add.tileSprite(0, 0, L.width, L.height, L.floor).setOrigin(0).setDepth(SB.DEPTH.floor);
   scene.add.graphics().lineStyle(24, (SB.FLOORS[L.floor] || SB.FLOORS.wood).edge, 1).strokeRect(0, 0, L.width, L.height).setDepth(SB.DEPTH.floor);

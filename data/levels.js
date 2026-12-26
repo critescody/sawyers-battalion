@@ -1,4 +1,4 @@
-﻿// Play order and map placement are in data/map.js.
+// Play order and map placement are in data/map.js.
 // Each wave starts `delay` ms after the previous one is cleared.
 // Enemies pop out at `from` (behind cover) and run to `to` (their post).
 SB.LEVELS = {
@@ -371,6 +371,233 @@ SB.LEVELS = {
         {type: 'rifleman', from: [5709, 460], to: [5647, 599]},
         {type: 'bazooka', from: [5784, 1087], to: [5616, 1205]},
         {type: 'rifleman', from: [5720, 460], to: [5548, 541]}
+      ] }
+    ]
+  },
+
+  garden_jungle: {
+    name: 'Garden Jungle',
+    width: 3600,
+    height: 1400,
+    floor: 'jungle',
+    start: [300, 700],
+    flag: [3350, 700],
+    decor: [],
+    props: [
+      {kind: 'fern', x: 540, y: 282},
+      {kind: 'gnome', x: 382, y: 1159},
+      {kind: 'hosta', x: 1061, y: 960},
+      {kind: 'fern', x: 1448, y: 525},
+      {kind: 'flowerpot', x: 1379, y: 881},
+      {kind: 'wateringcan', x: 1849, y: 994},
+      {kind: 'fern', x: 2298, y: 295},
+      {kind: 'wateringcan', x: 2246, y: 1122},
+      {kind: 'gnome', x: 2619, y: 463},
+      {kind: 'gnome', x: 2991, y: 265},
+      {kind: 'gnome', x: 2949, y: 1185}
+    ],
+    targets: [[800, 670], [1815, 514], [2634, 895]],
+    pickups: [
+      {kind: 'heart', x: 1064, y: 353},
+      {kind: 'heart', x: 2088, y: 759},
+      {kind: 'heart', x: 2986, y: 782}
+    ],
+    waves: [
+      { delay: 900, enemies: [
+        {type: 'rifleman', from: [1060, 1095], to: [906, 1166]},
+        {type: 'rifleman', from: [1430, 370], to: [1300, 231]},
+        {type: 'runner', from: [1857, 1094], to: [1701, 1186]},
+        {type: 'rifleman', from: [1362, 996], to: [1290, 1061]}
+      ] },
+      { delay: 1800, enemies: [
+        {type: 'rifleman', from: [2260, 450], to: [2078, 561]},
+        {type: 'bazooka', from: [1909, 1094], to: [1809, 1157]},
+        {type: 'runner', from: [2275, 1022], to: [2209, 894]},
+        {type: 'rifleman', from: [2593, 565], to: [2493, 685]},
+        {type: 'rifleman', from: [2260, 450], to: [2103, 501]}
+      ] },
+      { delay: 1800, enemies: [
+        {type: 'runner', from: [2970, 1083], to: [2829, 1003]},
+        {type: 'rifleman', from: [2998, 367], to: [2935, 480]},
+        {type: 'bazooka', from: [2611, 565], to: [2414, 632]},
+        {type: 'rifleman', from: [2933, 1083], to: [2847, 974]},
+        {type: 'runner', from: [2986, 367], to: [2797, 453]},
+        {type: 'rifleman', from: [2636, 565], to: [2502, 642]}
+      ] }
+    ]
+  },
+
+  garden_forest: {
+    name: 'Backyard Forest',
+    width: 3600,
+    height: 1400,
+    floor: 'forest',
+    start: [300, 700],
+    flag: [3350, 700],
+    decor: [],
+    props: [
+      {kind: 'pinecone', x: 560, y: 396},
+      {kind: 'stump', x: 624, y: 1049},
+      {kind: 'log', x: 939, y: 582},
+      {kind: 'mushrooms', x: 1068, y: 978},
+      {kind: 'mushrooms', x: 1448, y: 582},
+      {kind: 'stump', x: 1458, y: 968},
+      {kind: 'mushrooms', x: 1786, y: 436},
+      {kind: 'stump', x: 1782, y: 1137},
+      {kind: 'stump', x: 2224, y: 342},
+      {kind: 'stump', x: 2225, y: 1058},
+      {kind: 'bush', x: 2727, y: 387},
+      {kind: 'bush', x: 2663, y: 929},
+      {kind: 'stump', x: 3147, y: 272},
+      {kind: 'stump', x: 3051, y: 919}
+    ],
+    targets: [[1260, 368], [1896, 838], [2383, 733]],
+    pickups: [
+      {kind: 'heart', x: 2012, y: 587},
+      {kind: 'heart', x: 2867, y: 670}
+    ],
+    waves: [
+      { delay: 900, enemies: [
+        {type: 'rifleman', from: [1015, 672], to: [926, 787]},
+        {type: 'rifleman', from: [1456, 1103], to: [1258, 1239]},
+        {type: 'runner', from: [1775, 1002], to: [1651, 865]},
+        {type: 'bazooka', from: [1095, 1090], to: [967, 1175]},
+        {type: 'rifleman', from: [1468, 694], to: [1281, 816]}
+      ] },
+      { delay: 1800, enemies: [
+        {type: 'runner', from: [2203, 1193], to: [2076, 1252]},
+        {type: 'rifleman', from: [1822, 548], to: [1688, 621]},
+        {type: 'bazooka', from: [1811, 1002], to: [1727, 871]},
+        {type: 'rifleman', from: [2188, 477], to: [2009, 521]},
+        {type: 'runner', from: [2702, 547], to: [2638, 591]},
+        {type: 'rifleman', from: [2625, 1089], to: [2516, 1161]}
+      ] },
+      { delay: 1800, enemies: [
+        {type: 'rifleman', from: [3047, 1054], to: [2875, 1179]},
+        {type: 'bazooka', from: [3103, 407], to: [2919, 525]},
+        {type: 'runner', from: [2741, 547], to: [2680, 606]},
+        {type: 'rifleman', from: [2649, 1089], to: [2483, 1216]},
+        {type: 'bazooka', from: [3021, 1054], to: [2907, 1154]},
+        {type: 'runner', from: [3104, 407], to: [2993, 519]},
+        {type: 'rifleman', from: [2739, 547], to: [2608, 597]}
+      ] }
+    ]
+  },
+
+  garden_desert: {
+    name: 'Dirt Patch Desert',
+    width: 3600,
+    height: 1400,
+    floor: 'desert',
+    start: [300, 700],
+    flag: [3350, 700],
+    decor: [],
+    props: [
+      {kind: 'cactus', x: 634, y: 223},
+      {kind: 'redrock', x: 599, y: 976},
+      {kind: 'cactus', x: 1003, y: 278},
+      {kind: 'redrock', x: 954, y: 1128},
+      {kind: 'cactus', x: 1290, y: 433},
+      {kind: 'cactusBig', x: 1319, y: 948},
+      {kind: 'cactusBig', x: 1832, y: 422},
+      {kind: 'redrock', x: 1773, y: 865},
+      {kind: 'tumbleweed', x: 2197, y: 598},
+      {kind: 'pricklypear', x: 2175, y: 1170},
+      {kind: 'redrock', x: 2619, y: 436},
+      {kind: 'pricklypear', x: 2582, y: 1114},
+      {kind: 'pricklypear', x: 3037, y: 330},
+      {kind: 'cactusBig', x: 3118, y: 1050}
+    ],
+    targets: [[825, 663], [1538, 658], [2549, 753]],
+    pickups: [
+      {kind: 'heart', x: 1074, y: 692},
+      {kind: 'heart', x: 2197, y: 861},
+      {kind: 'heart', x: 2853, y: 788}
+    ],
+    waves: [
+      { delay: 900, enemies: [
+        {type: 'bazooka', from: [992, 978], to: [842, 884]},
+        {type: 'rifleman', from: [1731, 1015], to: [1650, 1133]},
+        {type: 'runner', from: [1036, 390], to: [938, 431]},
+        {type: 'rifleman', from: [1852, 562], to: [1690, 653]},
+        {type: 'rifleman', from: [1332, 1088], to: [1238, 1226]}
+      ] },
+      { delay: 1800, enemies: [
+        {type: 'rifleman', from: [2627, 586], to: [2445, 682]},
+        {type: 'runner', from: [1814, 562], to: [1647, 635]},
+        {type: 'bazooka', from: [2180, 1060], to: [1991, 998]},
+        {type: 'rifleman', from: [2187, 704], to: [2058, 772]},
+        {type: 'runner', from: [1753, 1015], to: [1598, 1148]},
+        {type: 'bazooka', from: [2575, 1004], to: [2476, 880]}
+      ] },
+      { delay: 1800, enemies: [
+        {type: 'runner', from: [3166, 910], to: [3041, 839]},
+        {type: 'bazooka', from: [2607, 586], to: [2456, 692]},
+        {type: 'rifleman', from: [2577, 1004], to: [2437, 912]},
+        {type: 'runner', from: [3053, 440], to: [2933, 503]},
+        {type: 'rifleman', from: [3111, 910], to: [2979, 797]},
+        {type: 'bazooka', from: [2598, 586], to: [2472, 698]},
+        {type: 'rifleman', from: [2556, 1224], to: [2389, 1272]}
+      ] }
+    ]
+  },
+
+  garden_mountain: {
+    name: 'Rock Garden Mountains',
+    width: 3600,
+    height: 1400,
+    floor: 'gravel',
+    start: [300, 700],
+    flag: [3350, 700],
+    decor: [],
+    props: [
+      {kind: 'boulder', x: 514, y: 317},
+      {kind: 'boulderS', x: 509, y: 1044},
+      {kind: 'pine', x: 888, y: 558},
+      {kind: 'boulderM', x: 931, y: 1089},
+      {kind: 'boulderM', x: 1279, y: 892},
+      {kind: 'slab', x: 1851, y: 588},
+      {kind: 'pine', x: 1851, y: 1144},
+      {kind: 'boulderS', x: 2326, y: 497},
+      {kind: 'boulderS', x: 2272, y: 967},
+      {kind: 'boulderS', x: 2724, y: 398},
+      {kind: 'slab', x: 2696, y: 936},
+      {kind: 'pine', x: 3123, y: 348},
+      {kind: 'pine', x: 3107, y: 1063}
+    ],
+    targets: [[1392, 420], [1578, 958], [2903, 626]],
+    pickups: [
+      {kind: 'heart', x: 1097, y: 357},
+      {kind: 'heart', x: 2000, y: 300},
+      {kind: 'heart', x: 2950, y: 760}
+    ],
+    waves: [
+      { delay: 900, enemies: [
+        {type: 'rifleman', from: [917, 1244], to: [817, 1286]},
+        {type: 'bazooka', from: [1885, 693], to: [1744, 777]},
+        {type: 'runner', from: [1336, 1047], to: [1138, 1099]},
+        {type: 'rifleman', from: [1864, 1014], to: [1699, 947]},
+        {type: 'rifleman', from: [849, 688], to: [715, 730]},
+        {type: 'runner', from: [937, 934], to: [857, 854]}
+      ] },
+      { delay: 1800, enemies: [
+        {type: 'bazooka', from: [2236, 1092], to: [2152, 1205]},
+        {type: 'rifleman', from: [1822, 1014], to: [1695, 955]},
+        {type: 'runner', from: [2341, 622], to: [2254, 672]},
+        {type: 'rifleman', from: [2727, 1041], to: [2546, 1174]},
+        {type: 'bazooka', from: [1859, 693], to: [1779, 815]},
+        {type: 'runner', from: [2708, 523], to: [2543, 591]},
+        {type: 'rifleman', from: [2272, 1092], to: [2199, 1212]}
+      ] },
+      { delay: 1800, enemies: [
+        {type: 'runner', from: [2666, 1041], to: [2506, 1161]},
+        {type: 'bazooka', from: [2703, 523], to: [2519, 564]},
+        {type: 'rifleman', from: [3073, 1193], to: [2905, 1276]},
+        {type: 'bazooka', from: [3133, 478], to: [3017, 521]},
+        {type: 'runner', from: [2678, 1041], to: [2537, 1151]},
+        {type: 'rifleman', from: [2736, 523], to: [2667, 623]},
+        {type: 'runner', from: [3116, 1193], to: [3020, 1245]},
+        {type: 'bazooka', from: [3089, 478], to: [2947, 582]}
       ] }
     ]
   }

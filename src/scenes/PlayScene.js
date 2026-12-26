@@ -1,4 +1,4 @@
-﻿SB.PlayScene = class extends Phaser.Scene {
+SB.PlayScene = class extends Phaser.Scene {
   constructor() {
     super('Play');
   }
@@ -205,8 +205,9 @@
   // levels (kitchen 1 tops out gently, the last level reaches the full amount).
   waveHardness() {
     const n = this.level.waves.length;
-    const lv = SB.LEVEL_ORDER.indexOf(this.levelId) / Math.max(1, SB.LEVEL_ORDER.length - 1);
-    const cap = this.level.hardness !== undefined ? this.level.hardness : 0.35 + 0.65 * lv;
+    // Climbs over the six house levels to 1, then a little more for each garden level.
+    const i = SB.LEVEL_ORDER.indexOf(this.levelId);
+    const cap = this.level.hardness !== undefined ? this.level.hardness : 0.35 + 0.65 * Math.min(i, 5) / 5 + 0.05 * Math.max(0, i - 5);
     return n > 1 ? cap * (this.waveIndex / (n - 1)) : 0;
   }
 

@@ -28,7 +28,31 @@ SB.PROPS = {
   toycar:     { shape: 'rect', w: 240, h: 120 },
   block:      { shape: 'rect', w: 130, h: 130 },
   dustbunny:  { shape: 'circle', r: 75 },
-  dustbunnyL: { shape: 'circle', r: 90 }
+  dustbunnyL: { shape: 'circle', r: 90 },
+  // garden jungle (art in src/art/outdoor.js)
+  fern:       { shape: 'circle', r: 115 },
+  hosta:      { shape: 'circle', r: 95 },
+  flowerpot:  { shape: 'circle', r: 75 },
+  gnome:      { shape: 'circle', r: 62 },
+  wateringcan:{ shape: 'rect', w: 250, h: 120 },
+  // backyard forest
+  stump:      { shape: 'circle', r: 95 },
+  log:        { shape: 'rect', w: 380, h: 100 },
+  bush:       { shape: 'circle', r: 120 },
+  mushrooms:  { shape: 'circle', r: 72 },
+  pinecone:   { shape: 'rect', w: 150, h: 90 },
+  // dirt patch desert
+  cactus:     { shape: 'circle', r: 72 },
+  cactusBig:  { shape: 'circle', r: 100 },
+  pricklypear:{ shape: 'rect', w: 230, h: 140 },
+  redrock:    { shape: 'circle', r: 110 },
+  tumbleweed: { shape: 'circle', r: 66 },
+  // rock garden mountains
+  boulder:    { shape: 'circle', r: 150 },
+  boulderM:   { shape: 'circle', r: 115 },
+  boulderS:   { shape: 'circle', r: 85 },
+  slab:       { shape: 'rect', w: 320, h: 130 },
+  pine:       { shape: 'circle', r: 90 }
 };
 
 SB.DECOR = {
@@ -42,5 +66,10 @@ SB.DECOR = {
 SB.FLOORS = {
   wood:   { edge: 0x6b4423 },
   sand:   { edge: 0x8a5a2b },
-  carpet: { edge: 0x221d2b }
+  carpet: { edge: 0x221d2b },
+  // outdoor floors are drawn in src/art/outdoor.js
+  jungle: { edge: 0x1e1810 },
+  forest: { edge: 0x3a2814 },
+  desert: { edge: 0x6e3518 },
+  gravel: { edge: 0x4a4a4e }
 };

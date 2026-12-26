@@ -1,4 +1,4 @@
-﻿// Code-drawn household objects, seen from above. Keyed by the kind names in data/props.js.
+// Code-drawn household objects, seen from above. Keyed by the kind names in data/props.js.
 // Each function draws a shape centred on (cx, cy) with size w x h. Textures get a margin for shadows.
 SB.PROP_MARGIN = 24;
 
@@ -301,6 +301,7 @@ SB.makePropTextures = function (scene) {
     g.clear();
   };
   for (const kind in SB.PROPS) {
+    if (SB.PROP_CANVAS && SB.PROP_CANVAS[kind]) continue;   // painted in art/outdoor.js
     const p = SB.PROPS[kind];
     const w = p.shape === 'circle' ? p.r * 2 : p.w;
     const h = p.shape === 'circle' ? p.r * 2 : p.h;
