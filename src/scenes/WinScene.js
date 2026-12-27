@@ -1,4 +1,4 @@
-﻿// Celebration overlay: stars pop in one by one, then any new weapon, then any promotion.
+// Celebration overlay: stars pop in one by one, then any new weapon, then any promotion.
 // Tapping early skips to the end; once the button shows, one tap goes to the next level (or the map).
 SB.WinScene = class extends Phaser.Scene {
   constructor() {
@@ -51,7 +51,7 @@ SB.WinScene = class extends Phaser.Scene {
     const nr = SB.Progress.nextRank(save);
     if (nr) {
       const x = Math.max(150, w * 0.16), y = h * 0.86;
-      this.add.image(x - 80, y, nr.hat).setScale(2);
+      this.add.image(x - 80, y, SB.colourKey(nr.hat)).setScale(2);
       this.add.image(x, y, 'star').setScale(0.55);
       SB.UI.text(this, x + 30, y, SB.Progress.totalStars(save) + '/' + nr.stars, 44).setOrigin(0, 0.5);
     }
@@ -122,7 +122,7 @@ SB.WinScene = class extends Phaser.Scene {
     const rank = SB.RANKS[rankI];
     const panel = this.add.container(this.cx, this.cy);
     this.panelBox(panel);
-    const guy = new SB.SoldierView(this, 0, 0, 'green', { weapon: SB.Save.load().weapon, hat: rank.hat });
+    const guy = new SB.SoldierView(this, 0, 0, SB.myColour(), { weapon: SB.Save.load().weapon, hat: rank.hat });
     guy.setAim(-0.2);
     guy.c.setPosition(-170, 120).setScale(2.6);
     const name = SB.UI.text(this, 110, -40, rank.name + '!', 64, '#ffd400');

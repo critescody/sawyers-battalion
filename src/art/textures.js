@@ -4,6 +4,7 @@ SB.COLORS = {
   green: { main: 0x3f8f3a, dark: 0x2a6326, light: 0x8fe07f },
   tan:   { main: 0xc9a66b, dark: 0x9a7a45, light: 0xf5e0b0 }
 };
+Object.assign(SB.COLORS, SB.PLAYER_COLOURS);
 
 SB.makeTextures = function (scene) {
   const g = scene.make.graphics({ x: 0, y: 0, add: false });

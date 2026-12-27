@@ -1,4 +1,4 @@
-﻿// The green soldier. Shoots the way he faces, with slight aim assist.
+// The player's soldier (in his chosen colour). Shoots the way he faces, with slight aim assist.
 // `sprite` is an invisible physics body at his feet; `view` is what you see.
 SB.Player = class {
   constructor(scene, x, y, weaponId, rank) {
@@ -16,7 +16,7 @@ SB.Player = class {
     const r = d.bodyRadius;
     this.sprite.body.setCircle(r, this.sprite.width / 2 - r, this.sprite.height / 2 - r);
     this.sprite.setCollideWorldBounds(true);
-    this.view = new SB.SoldierView(scene, x, y, 'green', { weapon: weaponId, hat: rank.hat });
+    this.view = new SB.SoldierView(scene, x, y, SB.myColour(), { weapon: weaponId, hat: rank.hat });
   }
 
   update(time, c, targets) {

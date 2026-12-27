@@ -1,4 +1,4 @@
-﻿// Code-drawn projectiles, blast, buttons and icons.
+// Code-drawn projectiles, blast, buttons and icons.
 SB.makeUiTextures = function (scene) {
   const g = scene.make.graphics({ x: 0, y: 0, add: false });
   const done = (key, w, h) => { g.generateTexture(key, w, h); g.clear(); };
@@ -71,6 +71,12 @@ SB.makeUiTextures = function (scene) {
 
   g.fillStyle(W, 1).fillTriangle(12, 50, 50, 14, 50, 86).fillRect(46, 38, 42, 24);
   done('icon_back', 100, 100);
+
+  // Paint palette (colour picker).
+  g.fillStyle(W, 1).fillEllipse(50, 52, 84, 70);
+  g.fillStyle(INK, 1).fillCircle(66, 70, 9);                                  // thumb hole
+  [[30, 40, 0xe63b2e], [48, 30, 0xffd400], [68, 36, 0x2f6fd0], [30, 62, 0x3f8f3a]].forEach(([x, y, col]) => g.fillStyle(col, 1).fillCircle(x, y, 9));
+  done('icon_paint', 100, 100);
 
   // Weapon pictures for the barracks and unlock screen (side view, 160x70).
   const drawWeapon = (key, fn) => { fn(); done(key, 160, 70); };

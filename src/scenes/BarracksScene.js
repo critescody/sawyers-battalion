@@ -1,4 +1,4 @@
-﻿// Barracks: see your soldier, rank and hat; pick a weapon.
+// Barracks: see your soldier, rank and hat; pick a weapon; paint button opens the colour picker.
 SB.BarracksScene = class extends Phaser.Scene {
   constructor() {
     super('Barracks');
@@ -30,7 +30,7 @@ SB.BarracksScene = class extends Phaser.Scene {
     }
     SB.RANKS.forEach((r, i) => {
       const x = lx + (i - 1.5) * 90, y = h * 0.88;
-      this.add.image(x, y, r.hat).setScale(2.2).setTint(i <= rankI ? 0xffffff : 0x222222).setAlpha(i <= rankI ? 1 : 0.5);
+      this.add.image(x, y, SB.colourKey(r.hat, save.colour)).setScale(2.2).setTint(i <= rankI ? 0xffffff : 0x222222).setAlpha(i <= rankI ? 1 : 0.5);
       if (i === rankI) this.add.graphics().lineStyle(5, 0xffd400, 1).strokeRoundedRect(x - 42, y - 36, 84, 72, 14);
       if (i > rankI) {
         // Stars needed for this rank, over its dark hat.
@@ -75,6 +75,7 @@ SB.BarracksScene = class extends Phaser.Scene {
     this.drawCards();
 
     new SB.Button(this, 66, 62, { icon: 'icon_back', size: 100, color: 0x2e7dd7, onTap: () => SB.UI.fadeTo(this, 'Map') });
+    new SB.Button(this, lx + 210, 70, { icon: 'icon_paint', size: 96, color: 0x8d6e63, onTap: () => SB.UI.fadeTo(this, 'Colour', { from: 'Barracks' }) });
     if (this.input.keyboard) this.input.keyboard.once('keydown-ESC', () => SB.UI.fadeTo(this, 'Map'));
   }
 
@@ -92,7 +93,7 @@ SB.BarracksScene = class extends Phaser.Scene {
   makeSoldier() {
     if (this.soldier) this.soldier.destroy();
     const rank = SB.Progress.rank(this.save);
-    this.soldier = new SB.SoldierView(this, this.soldierAt[0], this.soldierAt[1], 'green', { weapon: this.save.weapon, hat: rank.hat });
+    this.soldier = new SB.SoldierView(this, this.soldierAt[0], this.soldierAt[1], this.save.colour, { weapon: this.save.weapon, hat: rank.hat });
     this.soldier.c.setScale(3.6).setDepth(20);
     this.soldier.setAim(-0.1);
   }

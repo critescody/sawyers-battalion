@@ -1,4 +1,4 @@
-﻿// The player's vehicle in a special level: same interface as SB.Player
+// The player's vehicle in a special level: same interface as SB.Player
 // (sprite, hp, maxHp, dead, facing, update, sync, hurt, heal), driven by SB.VEHICLES data.
 // Tank: drives where the stick points, turret turns to fire, crushes soldiers and sandcastles.
 // Plane: always flying forward, steers toward the stick, passes over everything, twin guns.
@@ -27,13 +27,14 @@ SB.Vehicle = class {
     if (id === 'tank') {
       const T = SB.TANK;
       this.shadow = scene.add.image(6, 8, 'tank_shadow');
-      this.hull = scene.add.image(0, 0, 'tank_hull');
-      this.turret = scene.add.image(0, 0, 'tank_turret').setOrigin(T.turretPivotX / T.turretW, 0.5);
+      const col = SB.myColour();
+      this.hull = scene.add.image(0, 0, SB.colourKey('tank_hull', col));
+      this.turret = scene.add.image(0, 0, SB.colourKey('tank_turret', col)).setOrigin(T.turretPivotX / T.turretW, 0.5);
       this.parts = [this.hull, this.turret];
       this.c = scene.add.container(x, y, [this.shadow, this.hull, this.turret]);
     } else {
       this.shadow = scene.add.image(0, 0, 'plane_shadow');
-      this.body = scene.add.image(0, -d.height, 'plane');
+      this.body = scene.add.image(0, -d.height, SB.colourKey('plane'));
       this.prop = scene.add.image(0, 0, 'propeller');
       this.parts = [this.body, this.prop];
       this.c = scene.add.container(x, y, [this.shadow, this.body, this.prop]);

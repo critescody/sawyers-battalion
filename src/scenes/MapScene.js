@@ -72,7 +72,7 @@ SB.MapScene = class extends Phaser.Scene {
         }
       });
       node.btn = btn;
-      if (open && node.m.icon) btn.parts.push(this.add.image(node.x, node.y, node.m.icon).setScale(0.95 * size / 130));
+      if (open && node.m.icon) btn.parts.push(this.add.image(node.x, node.y, SB.colourKey(node.m.icon, save.colour)).setScale(0.95 * size / 130));
       else if (open) btn.parts.push(SB.UI.text(this, node.x, node.y - 2, String(i + 1), Math.round(size * 0.5)));
       if (node.m.special) {
         this.add.image(node.x + size * 0.37, node.y - size * 0.37, 'star').setScale(0.7).setTint(0xffffff);
@@ -92,7 +92,7 @@ SB.MapScene = class extends Phaser.Scene {
     SB.UI.text(this, w / 2 + 10, 62, String(SB.Progress.totalStars(save)), 64).setOrigin(0, 0.5);
     const rank = SB.Progress.rank(save);
     new SB.Button(this, w - 66, 62, {
-      icon: rank.hat, iconScale: 1.6, size: 100, color: 0x8d6e63,
+      icon: SB.colourKey(rank.hat, save.colour), iconScale: 1.6, size: 100, color: 0x8d6e63,
       onTap: () => SB.UI.fadeTo(this, 'Barracks')
     });
   }

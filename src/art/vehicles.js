@@ -1,13 +1,14 @@
-// Green plastic tank and plane (top-down, pointing right), sandcastles, and map icons.
+// Plastic tank and plane (top-down, pointing right) in every player colour ('tank_hull_blue'),
+// sandcastles, and map icons ('icon_tank_blue').
 SB.TANK = { hullW: 124, hullH: 96, turretW: 112, turretH: 52, turretPivotX: 36 };
 SB.PLANE = { w: 140, h: 150 };
 SB.CASTLE = { w: 170, h: 160, groundY: 146 };
 
 SB.makeVehicleTextures = function (scene) {
   const g = scene.make.graphics({ x: 0, y: 0, add: false });
-  const c = SB.COLORS.green;
   const T = SB.TANK, P = SB.PLANE;
   const done = (key, w, h) => { g.generateTexture(key, w, h); g.clear(); };
+  let c = SB.COLORS.green;
 
   // ----- tank hull -----
   const hull = (col, alpha) => {
@@ -15,35 +16,8 @@ SB.makeVehicleTextures = function (scene) {
     g.fillRoundedRect(4, 2, T.hullW - 8, 26, 10).fillRoundedRect(4, T.hullH - 28, T.hullW - 8, 26, 10);   // tracks
     g.fillStyle(col || c.dark, alpha || 1).fillRoundedRect(12, 16, T.hullW - 22, T.hullH - 32, 14);
   };
-  hull();
-  g.fillStyle(0x555555, 1);
-  for (let x = 12; x < T.hullW - 10; x += 14) {            // track treads
-    g.fillRect(x, 4, 6, 22).fillRect(x, T.hullH - 26, 6, 22);
-  }
-  g.fillStyle(c.main, 1).fillRoundedRect(15, 19, T.hullW - 28, T.hullH - 38, 12);
-  g.fillStyle(c.light, 0.45).fillRoundedRect(22, 23, T.hullW - 46, 9, 4);
-  g.fillStyle(c.dark, 1).fillRoundedRect(T.hullW - 26, 30, 8, T.hullH - 60, 3);   // front plate
-  done('tank_hull', T.hullW, T.hullH);
   hull(0x000000, 0.28);
   done('tank_shadow', T.hullW, T.hullH);
-
-  // ----- tank turret (pivot at turretPivotX, middle row) -----
-  g.fillStyle(c.dark, 1).fillRoundedRect(T.turretPivotX, 19, T.turretW - T.turretPivotX - 2, 14, 5);   // barrel
-  g.fillStyle(c.main, 1).fillRoundedRect(T.turretPivotX + 2, 21, T.turretW - T.turretPivotX - 6, 10, 4);
-  g.fillStyle(c.dark, 1).fillRoundedRect(T.turretW - 14, 16, 14, 20, 4);                                   // muzzle
-  g.fillStyle(c.dark, 1).fillCircle(T.turretPivotX, 26, 26);
-  g.fillStyle(c.main, 1).fillCircle(T.turretPivotX, 26, 22);
-  g.fillStyle(c.dark, 1).fillCircle(T.turretPivotX - 6, 26, 8);                                            // hatch
-  g.fillStyle(c.light, 0.5).fillEllipse(T.turretPivotX - 8, 14, 22, 7);
-  done('tank_turret', T.turretW, T.turretH);
-
-  // Tank shell.
-  g.fillStyle(0x3b4a2a, 1).fillRoundedRect(0, 2, 18, 10, 4);
-  g.fillStyle(0xffd400, 1).fillTriangle(16, 1, 26, 7, 16, 13);
-  g.fillStyle(0xff9a1f, 1).fillCircle(2, 7, 3);
-  done('shell', 26, 14);
-
-  // ----- plane (pointing right) -----
   const cx = P.w / 2, cy = P.h / 2;
   const plane = (main, dark, alpha) => {
     const a = alpha || 1;
@@ -55,6 +29,33 @@ SB.makeVehicleTextures = function (scene) {
     g.fillStyle(main, 1).fillRoundedRect(9, cy - 31, 16, 62, 7);
     g.fillStyle(main, 1).fillEllipse(cx, cy, P.w - 26, 28);
   };
+  plane(null, 0x000000, 0.3);
+  done('plane_shadow', P.w, P.h);
+
+  for (const name of SB.COLOUR_ORDER) {
+  c = SB.COLORS[name];
+  hull();
+  g.fillStyle(0x555555, 1);
+  for (let x = 12; x < T.hullW - 10; x += 14) {            // track treads
+    g.fillRect(x, 4, 6, 22).fillRect(x, T.hullH - 26, 6, 22);
+  }
+  g.fillStyle(c.main, 1).fillRoundedRect(15, 19, T.hullW - 28, T.hullH - 38, 12);
+  g.fillStyle(c.light, 0.45).fillRoundedRect(22, 23, T.hullW - 46, 9, 4);
+  g.fillStyle(c.dark, 1).fillRoundedRect(T.hullW - 26, 30, 8, T.hullH - 60, 3);   // front plate
+  done('tank_hull_' + name, T.hullW, T.hullH);
+
+
+  // ----- tank turret (pivot at turretPivotX, middle row) -----
+  g.fillStyle(c.dark, 1).fillRoundedRect(T.turretPivotX, 19, T.turretW - T.turretPivotX - 2, 14, 5);   // barrel
+  g.fillStyle(c.main, 1).fillRoundedRect(T.turretPivotX + 2, 21, T.turretW - T.turretPivotX - 6, 10, 4);
+  g.fillStyle(c.dark, 1).fillRoundedRect(T.turretW - 14, 16, 14, 20, 4);                                   // muzzle
+  g.fillStyle(c.dark, 1).fillCircle(T.turretPivotX, 26, 26);
+  g.fillStyle(c.main, 1).fillCircle(T.turretPivotX, 26, 22);
+  g.fillStyle(c.dark, 1).fillCircle(T.turretPivotX - 6, 26, 8);                                            // hatch
+  g.fillStyle(c.light, 0.5).fillEllipse(T.turretPivotX - 8, 14, 22, 7);
+  done('tank_turret_' + name, T.turretW, T.turretH);
+
+  // ----- plane (pointing right) -----
   plane(c.main, c.dark);
   g.fillStyle(c.light, 0.5).fillRoundedRect(cx - 10, 14, 6, P.h - 28, 3);         // wing shine
   g.fillStyle(0x9fd8ff, 1).fillEllipse(cx + 20, cy, 30, 16);                     // cockpit
@@ -64,9 +65,27 @@ SB.makeVehicleTextures = function (scene) {
     g.fillStyle(0xffd400, 1).fillCircle(cx - 1, y, 5);
   }
   g.fillStyle(c.dark, 1).fillCircle(P.w - 10, cy, 7);                              // nose
-  done('plane', P.w, P.h);
-  plane(null, 0x000000, 0.3);
-  done('plane_shadow', P.w, P.h);
+  done('plane_' + name, P.w, P.h);
+
+  // ----- map icons -----
+  g.fillStyle(0x2b2b2b, 1).fillRoundedRect(8, 40, 84, 22, 10);
+  g.fillStyle(c.main, 1).fillRoundedRect(14, 26, 72, 22, 8);
+  g.fillStyle(c.main, 1).fillCircle(48, 24, 16);
+  g.fillStyle(c.main, 1).fillRoundedRect(56, 18, 40, 9, 4);
+  g.fillStyle(0xffffff, 0.4).fillCircle(44, 18, 5);
+  done('icon_tank_' + name, 100, 66);
+  g.fillStyle(c.main, 1).fillRoundedRect(44, 4, 18, 72, 8);                       // wing
+  g.fillStyle(c.main, 1).fillEllipse(50, 40, 88, 20);                            // body
+  g.fillStyle(c.main, 1).fillRoundedRect(8, 24, 12, 32, 5);                      // tail
+  g.fillStyle(0x9fd8ff, 1).fillEllipse(64, 40, 18, 10);
+  done('icon_plane_' + name, 100, 80);
+  }
+
+  // Tank shell.
+  g.fillStyle(0x3b4a2a, 1).fillRoundedRect(0, 2, 18, 10, 4);
+  g.fillStyle(0xffd400, 1).fillTriangle(16, 1, 26, 7, 16, 13);
+  g.fillStyle(0xff9a1f, 1).fillCircle(2, 7, 3);
+  done('shell', 26, 14);
 
   // Propeller blur (squashed on its axis to look like it's spinning).
   g.fillStyle(0x333333, 0.85).fillRoundedRect(0, 0, 8, 64, 4);
@@ -91,19 +110,6 @@ SB.makeVehicleTextures = function (scene) {
   g.fillStyle(0x6b4423, 1).fillRect(C.w / 2 - 1, 2, 3, 22);                      // flag pole
   g.fillStyle(0xd8312b, 1).fillTriangle(C.w / 2 + 2, 2, C.w / 2 + 24, 8, C.w / 2 + 2, 14);
   done('castle', C.w, C.h);
-
-  // ----- map icons -----
-  g.fillStyle(0x2b2b2b, 1).fillRoundedRect(8, 40, 84, 22, 10);
-  g.fillStyle(c.main, 1).fillRoundedRect(14, 26, 72, 22, 8);
-  g.fillStyle(c.main, 1).fillCircle(48, 24, 16);
-  g.fillStyle(c.main, 1).fillRoundedRect(56, 18, 40, 9, 4);
-  g.fillStyle(0xffffff, 0.4).fillCircle(44, 18, 5);
-  done('icon_tank', 100, 66);
-  g.fillStyle(c.main, 1).fillRoundedRect(44, 4, 18, 72, 8);                       // wing
-  g.fillStyle(c.main, 1).fillEllipse(50, 40, 88, 20);                            // body
-  g.fillStyle(c.main, 1).fillRoundedRect(8, 24, 12, 32, 5);                      // tail
-  g.fillStyle(0x9fd8ff, 1).fillEllipse(64, 40, 18, 10);
-  done('icon_plane', 100, 80);
 
   g.destroy();
 };

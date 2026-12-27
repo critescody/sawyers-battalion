@@ -1,8 +1,9 @@
-﻿// The visible soldier. Layout (all origins at the feet):
+// The visible soldier. Layout (all origins at the feet):
 //   c (container, follows the physics body)
 //     shadow            stays on the ground
 //     body (container)  base + figure + hat + arms/weapon; hops, rocks and falls over
 // The physics body lives on a separate invisible sprite; call sync() after physics each frame.
+// colour: a player colour (data/player.js) or 'tan'.
 // opts: { weapon: 'rifle' | 'bazooka' | 'flamer' | 'none', hat: texture key or undefined (built-in helmet), bare: no helmet }
 SB.SoldierView = class {
   constructor(scene, x, y, colour, opts) {
@@ -28,7 +29,7 @@ SB.SoldierView = class {
       .setOrigin(S.gunPivotX / S.gunW, 0.5);
     this.parts = [this.base, this.figure];
     if (opts.hat) {
-      this.hat = scene.add.image(S.headX, S.headY, opts.hat).setOrigin(S.hatHeadX / S.hatW, S.hatHeadY / S.hatH);
+      this.hat = scene.add.image(S.headX, S.headY, SB.colourKey(opts.hat, colour === 'tan' ? 'green' : colour)).setOrigin(S.hatHeadX / S.hatW, S.hatHeadY / S.hatH);
       this.parts.push(this.hat);
     }
     this.parts.push(this.gun);

@@ -29,7 +29,7 @@ SB.TitleScene = class extends Phaser.Scene {
     if (fit < 1) { t1.setScale(fit); t2.setScale(fit); }
 
     // Soldiers standing guard.
-    const guy = new SB.SoldierView(this, w * 0.16, h * 0.86, 'green', { weapon: save.weapon, hat: rank.hat });
+    const guy = new SB.SoldierView(this, w * 0.16, h * 0.86, save.colour, { weapon: save.weapon, hat: rank.hat });
     guy.c.setScale(2.6);
     guy.setAim(-0.15);
     [[0.78, 0.82, 2.0], [0.88, 0.9, 2.3], [0.7, 0.93, 2.4]].forEach(([fx, fy, s], i) => {
@@ -44,6 +44,13 @@ SB.TitleScene = class extends Phaser.Scene {
     }).setDepth(50);
     this.tweens.add({ targets: play.parts, scale: '*=1.06', duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     SB.UI.text(this, w / 2, h * 0.72 + 128, 'PLAY', 52).setDepth(50);
+
+    // Soldier colour.
+    new SB.Button(this, w / 2 - 240, h * 0.76, {
+      icon: 'icon_paint', size: 120, color: 0x8d6e63,
+      onTap: () => SB.UI.fadeTo(this, 'Colour', { from: 'Title' })
+    }).setDepth(50);
+    SB.UI.text(this, w / 2 - 240, h * 0.76 + 84, 'COLOR', 36).setDepth(50);
 
     this.add.text(w - 12, h - 8, 'v' + SB.VERSION, {
       fontFamily: SB.FONT, fontSize: '20px', color: '#ffffff', stroke: '#000000', strokeThickness: 4

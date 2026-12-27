@@ -1,9 +1,9 @@
-﻿// Safe localStorage wrapper. A missing, blocked or corrupt save never crashes the game.
+// Safe localStorage wrapper. A missing, blocked or corrupt save never crashes the game.
 SB.Save = (function () {
   const KEY = 'sawyers-battalion-save';
 
   function defaults() {
-    return { version: 1, knockdowns: 0, levels: {}, weapon: 'rifle', rankSeen: 0, sound: true };
+    return { version: 1, knockdowns: 0, levels: {}, weapon: 'rifle', rankSeen: 0, sound: true, colour: 'green' };
   }
 
   function num(v, max) {
@@ -23,6 +23,7 @@ SB.Save = (function () {
     if (typeof d.weapon === 'string' && SB.WEAPONS[d.weapon]) out.weapon = d.weapon;
     out.rankSeen = num(d.rankSeen, SB.RANKS.length - 1);
     if (typeof d.sound === 'boolean') out.sound = d.sound;
+    if (typeof d.colour === 'string' && SB.PLAYER_COLOURS[d.colour]) out.colour = d.colour;
     // A weapon that isn't unlocked (e.g. after a hand-edited save) falls back to the rifle.
     if (!SB.Progress.weaponUnlocked(out, out.weapon)) out.weapon = 'rifle';
     out.rankSeen = Math.min(out.rankSeen, SB.Progress.rankIndex(out));
@@ -113,3 +114,7 @@ SB.Progress = {
     return null;
   }
 };
+
+// The player's chosen colour, and texture keys made for each colour ('tank_hull' -> 'tank_hull_blue').
+SB.myColour = function () { return SB.Save.load().colour; };
+SB.colourKey = function (key, colour) { return key + '_' + (colour || SB.myColour()); };

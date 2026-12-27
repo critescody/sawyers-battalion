@@ -1,4 +1,4 @@
-﻿// Standing plastic army man, seen at a slight angle, facing right.
+// Standing plastic army man, seen at a slight angle, facing right.
 // Per colour: base (oval stand), fig (body without arms, with/without helmet), gun_<weapon> (arms + weapon).
 // Plus rank hats for the player.
 // SB.SoldierView puts them together; these numbers must match it.
@@ -36,7 +36,7 @@ SB.makeSoldierTextures = function (scene) {
     g.fillStyle(dark || col, 1).fillPoints(grown, true);
   };
 
-  for (const name of ['green', 'tan']) {
+  for (const name of [...SB.COLOUR_ORDER, 'tan']) {
     const c = SB.COLORS[name];
 
     // Base: oval plastic stand. (Its shadow is a separate texture so the soldier can hop off the ground.)
@@ -113,8 +113,10 @@ SB.makeSoldierTextures = function (scene) {
   g.generateTexture('shadow_soldier', 52, 18);
   g.clear();
 
-  // Rank hats (player only). Texture 44x30; the head centre sits at (20, 22).
-  const c = SB.COLORS.green;
+  // Rank hats (player only), one set per player colour: 'hat_beret_blue' etc. Texture 44x30;
+  // the head centre sits at (20, 22).
+  for (const name of SB.COLOUR_ORDER) {
+  const c = SB.COLORS[name];
   const gold = 0xe0b040, goldDark = 0x9a7420;
   const hats = {
     hat_helmet: () => {
@@ -150,8 +152,9 @@ SB.makeSoldierTextures = function (scene) {
   };
   for (const key in hats) {
     hats[key]();
-    g.generateTexture(key, S.hatW, S.hatH);
+    g.generateTexture(key + '_' + name, S.hatW, S.hatH);
     g.clear();
+  }
   }
   g.destroy();
 };

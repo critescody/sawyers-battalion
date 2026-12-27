@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   // Block page scroll, pinch zoom, double-tap zoom and long-press menus.
   const stop = (e) => e.preventDefault();
   document.addEventListener('touchmove', stop, { passive: false });
@@ -22,7 +22,7 @@
     audio: { noAudio: true },   // sound effects use our own Web Audio code (src/audio/sound.js)
     physics: { default: 'arcade', arcade: { debug: false } },
     fps: { target: 60 },
-    scene: [SB.BootScene, SB.TitleScene, SB.MapScene, SB.BarracksScene, SB.PlayScene, SB.PauseScene, SB.WinScene]
+    scene: [SB.BootScene, SB.TitleScene, SB.MapScene, SB.BarracksScene, SB.PlayScene, SB.PauseScene, SB.WinScene, SB.ColourScene]
   });
   SB.game = game;
 
