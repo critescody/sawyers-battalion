@@ -64,11 +64,14 @@ SB.ColourScene = class extends Phaser.Scene {
 
   choose(id) {
     if (id === this.save.colour) return;
+    const old = this.save.colour;
     this.save.colour = id;
     SB.Save.write(this.save);
     SB.Sound.play('tap');
     this.drawSwatches();
     this.makePreview();
+    // Each colour's figure sheets are big: drop the old colour's (made again if it's picked again).
+    for (const k of this.textures.getTextureKeys()) if (k.startsWith('trooper_' + old + '_')) this.textures.remove(k);
     this.preview.c.setScale(3.0);
     this.tweens.add({ targets: this.preview.c, scale: 3.8, duration: 260, ease: 'Back.easeOut' });
   }
@@ -95,7 +98,7 @@ SB.ColourScene = class extends Phaser.Scene {
     if (this.rides) this.rides.forEach((r) => r.destroy());
     const col = this.save.colour, [x, y] = this.previewAt;
     const rank = SB.Progress.rank(this.save);
-    this.preview = new SB.SoldierView(this, x, y, col, { weapon: this.save.weapon, hat: rank.hat });
+    this.preview = SB.playerView(this, x, y, col, { weapon: this.save.weapon, hat: rank.hat });
     this.preview.c.setScale(3.8).setDepth(20);
     this.preview.setAim(-0.1);
     const ry = this.scale.height * 0.9;
@@ -112,6 +115,7 @@ SB.ColourScene = class extends Phaser.Scene {
     if (!p) return;
     p.setAim(-0.1 + Math.sin(this.t / 1100) * 0.45);
     const hopping = Math.sin(this.t / 1500) > 0.55;
-    p.hop(delta, hopping ? 120 : 0, 1);
+    if (p.hop) p.hop(delta, hopping ? 120 : 0, 1);
+    else p.step(delta, hopping ? 120 : 0);
   }
 };

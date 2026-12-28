@@ -93,7 +93,7 @@ SB.BarracksScene = class extends Phaser.Scene {
   makeSoldier() {
     if (this.soldier) this.soldier.destroy();
     const rank = SB.Progress.rank(this.save);
-    this.soldier = new SB.SoldierView(this, this.soldierAt[0], this.soldierAt[1], this.save.colour, { weapon: this.save.weapon, hat: rank.hat });
+    this.soldier = SB.playerView(this, this.soldierAt[0], this.soldierAt[1], this.save.colour, { weapon: this.save.weapon, hat: rank.hat });
     this.soldier.c.setScale(3.6).setDepth(20);
     this.soldier.setAim(-0.1);
   }

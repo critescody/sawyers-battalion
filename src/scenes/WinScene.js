@@ -122,7 +122,7 @@ SB.WinScene = class extends Phaser.Scene {
     const rank = SB.RANKS[rankI];
     const panel = this.add.container(this.cx, this.cy);
     this.panelBox(panel);
-    const guy = new SB.SoldierView(this, 0, 0, SB.myColour(), { weapon: SB.Save.load().weapon, hat: rank.hat });
+    const guy = SB.playerView(this, 0, 0, SB.myColour(), { weapon: SB.Save.load().weapon, hat: rank.hat });
     guy.setAim(-0.2);
     guy.c.setPosition(-170, 120).setScale(2.6);
     const name = SB.UI.text(this, 110, -40, rank.name + '!', 64, '#ffd400');
@@ -133,16 +133,16 @@ SB.WinScene = class extends Phaser.Scene {
       panel,
       duration: 2400,
       play: () => {
-        guy.hat.setScale(3);
-        guy.hat.y -= 120;
-        this.tweens.add({ targets: guy.hat, y: SB.SOLDIER.headY, scale: 1, duration: 600, ease: 'Bounce.easeOut' });
+        // He jumps for joy, showing his new rank on his helmet.
+        guy.body.y = 0;
+        this.tweens.add({ targets: guy.body, y: -40, duration: 260, yoyo: true, repeat: 1, ease: 'Quad.easeOut' });
         this.tweens.add({ targets: name, scale: { from: 0, to: 1 }, duration: 400, delay: 400, ease: 'Back.easeOut' });
         SB.Sound.play('promo');
         this.time.delayedCall(600, () => this.confetti.explode(120, this.cx, this.cy));
       },
       finish: () => {
-        this.tweens.killTweensOf([guy.hat, name]);
-        guy.hat.setScale(1).setY(SB.SOLDIER.headY);
+        this.tweens.killTweensOf([guy.body, name]);
+        guy.body.y = 0;
         name.setScale(1);
       }
     };

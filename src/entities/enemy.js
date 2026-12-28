@@ -1,4 +1,4 @@
-﻿// Tan soldier driven by its data entry in SB.ENEMIES.
+// Tan soldier driven by its data entry in SB.ENEMIES.
 // Shooter: enter (run from cover to post) -> hold (sidestep near post, or advance if the
 //   player is far) -> aim (clear pause with "!") -> fire -> hold ...
 // Runner:  enter -> hold -> windup ("!") -> charge (steers a little; dodge it) -> hold,
@@ -28,7 +28,7 @@ SB.Enemy = class {
     s.ctrl = this;
     this.sprite = s;
 
-    this.view = new SB.SoldierView(scene, s.x, s.y, d.colour, { weapon: d.weapon || 'rifle', bare: d.bare });
+    this.view = SB.enemyView(scene, s.x, s.y, d);
     if (d.behaviour === 'runner') {
       this.dizzyStar = scene.add.image(s.x, s.y, 'star').setDepth(SB.DEPTH.fx).setScale(0.7).setVisible(false);
     }
@@ -250,6 +250,7 @@ SB.Enemy = class {
       SB.Sound.play('eshot');
     }
     this.scene.fx.muzzleFlash(m.x, m.y, ang);
+    if (this.view.recoil) this.view.recoil();
     this.hideAlert();
     this.state = 'hold';
     this.side = -this.side;

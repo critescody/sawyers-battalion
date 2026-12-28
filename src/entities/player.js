@@ -16,7 +16,7 @@ SB.Player = class {
     const r = d.bodyRadius;
     this.sprite.body.setCircle(r, this.sprite.width / 2 - r, this.sprite.height / 2 - r);
     this.sprite.setCollideWorldBounds(true);
-    this.view = new SB.SoldierView(scene, x, y, SB.myColour(), { weapon: weaponId, hat: rank.hat });
+    this.view = SB.playerView(scene, x, y, SB.myColour(), { weapon: weaponId, hat: rank.hat });
   }
 
   update(time, c, targets) {
@@ -74,6 +74,7 @@ SB.Player = class {
     } else {
       pool.fire(m.gx, m.gy, ang, w.bulletSpeed, w.range, w.damage);
       this.scene.fx.muzzleFlash(m.x, m.y, ang);
+      if (this.view.recoil) this.view.recoil();
       if (w.kind === 'rocket') this.scene.fx.shake(80, 0.004);
     }
     this.lastShot = time;

@@ -29,11 +29,11 @@ SB.TitleScene = class extends Phaser.Scene {
     if (fit < 1) { t1.setScale(fit); t2.setScale(fit); }
 
     // Soldiers standing guard.
-    const guy = new SB.SoldierView(this, w * 0.16, h * 0.86, save.colour, { weapon: save.weapon, hat: rank.hat });
+    const guy = SB.playerView(this, w * 0.16, h * 0.86, save.colour, { weapon: save.weapon, hat: rank.hat });
     guy.c.setScale(2.6);
     guy.setAim(-0.15);
     [[0.78, 0.82, 2.0], [0.88, 0.9, 2.3], [0.7, 0.93, 2.4]].forEach(([fx, fy, s], i) => {
-      const e = new SB.SoldierView(this, w * fx, h * fy, 'tan');
+      const e = SB.enemyView(this, w * fx, h * fy, SB.ENEMIES.rifleman);
       e.c.setScale(s);
       e.setAim(Math.PI + 0.1 * i);
     });
