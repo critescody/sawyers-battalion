@@ -9,6 +9,8 @@ SB.TrooperView = class {
     opts = opts || {};
     this.R = opts.R || 1.6;
     this.weapon = opts.weapon || 'rifle';
+    this.rows = opts.rows || null;
+    this.still = !!opts.still;
     this.scene = scene;
     this.aim = 0;
     this.dir = 0;
@@ -18,7 +20,7 @@ SB.TrooperView = class {
     this.recoilUntil = 0;
     this.lastX = x;
     this.lastY = y;
-    this.key = SB.Trooper.ensure(scene, { colour, weapon: this.weapon, head: opts.head || 'swat', rank: opts.rank || 0, R: this.R });
+    this.key = SB.Trooper.ensure(scene, { colour, weapon: this.weapon, head: opts.head || 'swat', rank: opts.rank || 0, R: this.R, rows: this.rows || undefined, still: this.still });
 
     this.shadow = scene.add.image(2, 2, 'shadow_soldier').setScale(1.1, 1.2);
     this.sprite = scene.add.sprite(0, 0, this.key, '0_0').setOrigin(T.footX / T.cellW, T.footY / T.cellH).setScale(1 / this.R);
@@ -51,12 +53,17 @@ SB.TrooperView = class {
     this.aim = a;
     const n = SB.TROOPER.dirs;
     this.dir = ((Math.round(a / ((Math.PI * 2) / n)) % n) + n) % n;
+    // A sheet with only some facings: use the closest one it has.
+    if (this.rows && !this.rows.includes(this.dir)) {
+      const gap = (r) => Math.min((r - this.dir + n) % n, (this.dir - r + n) % n);
+      this.dir = this.rows.reduce((b, r) => (gap(r) < gap(b) ? r : b));
+    }
     this.frame();
   }
 
   frame() {
     const T = SB.TROOPER;
-    const col = this.scene.time.now < this.recoilUntil ? T.cols - 1
+    const col = this.still ? 0 : this.scene.time.now < this.recoilUntil ? T.cols - 1
       : this.moving ? 1 + (Math.floor(this.phase * T.walk) % T.walk) : 0;
     const name = this.dir + '_' + col;
     if (this.sprite.frame.name !== name) this.sprite.setFrame(name);
@@ -85,7 +92,7 @@ for (const m of ['knockDown', 'setTint', 'clearTint', 'destroy']) SB.TrooperView
 SB.playerView = function (scene, x, y, colour, opts) {
   opts = opts || {};
   const rank = Math.max(0, SB.RANKS.findIndex((r) => r.hat === opts.hat));
-  return new SB.TrooperView(scene, x, y, colour, { weapon: opts.weapon, head: 'swat', rank, R: 1.6 });
+  return new SB.TrooperView(scene, x, y, colour, { weapon: opts.weapon, head: 'swat', rank, R: opts.R || 1.6, rows: opts.rows, still: opts.still });
 };
 // Tan enemies: old-style pot helmet, or bare-headed for the runner. Smaller sheets: only seen in play.
 SB.enemyView = function (scene, x, y, def) {

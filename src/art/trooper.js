@@ -15,8 +15,9 @@ SB.TROOPER = {
 };
 
 SB.Trooper = {
-  // look: { colour, weapon, head: 'swat' | 'pot' | 'bare', rank: 0-3, R: texture pixels per game pixel }
-  key(o) { return ['trooper', o.colour, o.weapon, o.head, o.rank || 0, o.R].join('_'); },
+  // look: { colour, weapon, head: 'swat' | 'pot' | 'bare', rank: 0-3, R: texture pixels per game pixel,
+  //   rows: only these facings, still: standing only (a small, quick sheet for a menu preview) }
+  key(o) { return ['trooper', o.colour, o.weapon, o.head, o.rank || 0, o.R].join('_') + (o.rows ? '_r' + o.rows.join('') : '') + (o.still ? '_still' : ''); },
 
   // Paints the sheet for this look the first time it's needed.
   ensure(scene, o) {
@@ -299,20 +300,23 @@ SB.Trooper = {
     const T = SB.TROOPER, R = o.R, W = T.cellW * R, H = T.cellH * R;
     const pal = this.palette(o.colour);
     const poses = [this.pose(null, false, o)];
-    for (let i = 0; i < T.walk; i++) poses.push(this.pose(i / T.walk, false, o));
-    poses.push(this.pose(null, true, o));
-    const tex = scene.textures.createCanvas(key, T.cols * W, T.dirs * H);
+    if (!o.still) {
+      for (let i = 0; i < T.walk; i++) poses.push(this.pose(i / T.walk, false, o));
+      poses.push(this.pose(null, true, o));
+    }
+    const rows = o.rows || [...Array(T.dirs).keys()];
+    const tex = scene.textures.createCanvas(key, poses.length * W, rows.length * H);
     const ctx = tex.getContext();
-    for (let d = 0; d < T.dirs; d++) {
+    rows.forEach((d, slot) => {
       const a = (d * Math.PI * 2) / T.dirs;
       poses.forEach((parts, col) => {
         ctx.save();
-        ctx.translate(col * W, d * H);
+        ctx.translate(col * W, slot * H);
         this.draw(ctx, a, parts, pal, R);
         ctx.restore();
-        tex.add(d + '_' + col, 0, col * W, d * H, W, H);
+        tex.add(d + '_' + col, 0, col * W, slot * H, W, H);
       });
-    }
+    });
     tex.refresh();
   }
 };

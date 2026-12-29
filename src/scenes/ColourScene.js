@@ -15,6 +15,14 @@ SB.ColourScene = class extends Phaser.Scene {
     SB.UI.restartOnResize(this);
     this.save = SB.Save.load();
     this.t = 0;
+    // After leaving, drop the figure pictures of colours not chosen (the page is gone by then).
+    this.events.once('shutdown', () => setTimeout(() => {
+      const keep = SB.Save.load().colour, tx = SB.game.textures;
+      for (const k of tx.getTextureKeys()) {
+        const c = k.split('_')[1];
+        if (k.startsWith('trooper_') && c !== keep && c !== 'tan') tx.remove(k);
+      }
+    }, 0));
 
     // Canvas tent background, like the barracks.
     this.cameras.main.setBackgroundColor('#4f6636');
@@ -25,6 +33,8 @@ SB.ColourScene = class extends Phaser.Scene {
 
     // Left: the preview, with his tank and plane.
     this.previewAt = [w * 0.22, h * 0.7];
+    // Paint every colour's preview now, while the page fades in, so a tap just swaps pictures.
+    for (const id of SB.COLOUR_ORDER) SB.Trooper.ensure(this, this.previewLook(id));
     this.add.image(this.previewAt[0], this.previewAt[1] + 4, 'shadow_soldier').setScale(4.2, 3.6).setAlpha(0.6);
     this.makePreview();
 
@@ -64,14 +74,11 @@ SB.ColourScene = class extends Phaser.Scene {
 
   choose(id) {
     if (id === this.save.colour) return;
-    const old = this.save.colour;
     this.save.colour = id;
     SB.Save.write(this.save);
     SB.Sound.play('tap');
     this.drawSwatches();
     this.makePreview();
-    // Each colour's figure sheets are big: drop the old colour's (made again if it's picked again).
-    for (const k of this.textures.getTextureKeys()) if (k.startsWith('trooper_' + old + '_')) this.textures.remove(k);
     this.preview.c.setScale(3.0);
     this.tweens.add({ targets: this.preview.c, scale: 3.8, duration: 260, ease: 'Back.easeOut' });
   }
@@ -93,12 +100,19 @@ SB.ColourScene = class extends Phaser.Scene {
     }
   }
 
+  // Must match what SB.playerView asks for in makePreview().
+  previewLook(colour) {
+    const rank = SB.Progress.rank(this.save);
+    return { colour, weapon: this.save.weapon, head: 'swat', rank: Math.max(0, SB.RANKS.indexOf(rank)), R: 2.6, rows: [7, 0], still: true };
+  }
+
   makePreview() {
     if (this.preview) this.preview.destroy();
     if (this.rides) this.rides.forEach((r) => r.destroy());
     const col = this.save.colour, [x, y] = this.previewAt;
     const rank = SB.Progress.rank(this.save);
-    this.preview = SB.playerView(this, x, y, col, { weapon: this.save.weapon, hat: rank.hat });
+    // Standing, in the two facings it turns between: small and quick to paint, sharp at this size.
+    this.preview = SB.playerView(this, x, y, col, { weapon: this.save.weapon, hat: rank.hat, rows: [7, 0], still: true, R: 2.6 });
     this.preview.c.setScale(3.8).setDepth(20);
     this.preview.setAim(-0.1);
     const ry = this.scale.height * 0.9;
@@ -109,13 +123,11 @@ SB.ColourScene = class extends Phaser.Scene {
   }
 
   update(time, delta) {
-    // Look around and hop now and then, so the preview feels alive.
+    // Look around and bob a little, so the preview feels alive.
     this.t += delta;
     const p = this.preview;
     if (!p) return;
     p.setAim(-0.1 + Math.sin(this.t / 1100) * 0.45);
-    const hopping = Math.sin(this.t / 1500) > 0.55;
-    if (p.hop) p.hop(delta, hopping ? 120 : 0, 1);
-    else p.step(delta, hopping ? 120 : 0);
+    p.body.y = -Math.abs(Math.sin(this.t / 420)) * 3;
   }
 };
