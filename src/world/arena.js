@@ -26,6 +26,17 @@ SB.freeSlide = function (scene, x, y, dir, max) {
   return 0;
 };
 
+// True if (x, y) is inside the level and at least `pad` px clear of every prop.
+SB.openSpot = function (scene, x, y, pad) {
+  const L = scene.level;
+  if (x < 80 || y < 80 || x > L.width - 80 || y > L.height - 80) return false;
+  return !scene.arena.props.getChildren().some((p) => {
+    const b = p.body;
+    if (b.isCircle) return Phaser.Math.Distance.Between(x, y, b.center.x, b.center.y) < b.halfWidth + pad;
+    return x > b.x - pad && x < b.right + pad && y > b.y - pad && y < b.bottom + pad;
+  });
+};
+
 SB.buildArena = function (scene, L) {
   SB.prepareLevelArt(scene, L);
   scene.physics.world.setBounds(0, 0, L.width, L.height);

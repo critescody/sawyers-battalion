@@ -205,14 +205,15 @@ SB.PlayScene = class extends Phaser.Scene {
     }
     const wave = waves[this.waveIndex];
     const last = this.waveIndex === waves.length - 1;
-    this.waveLeft = wave.enemies.length;
+    const list = this.waveList(wave);
+    this.waveLeft = list.length;
     this.hud.setWave(this.waveIndex + 1, waves.length);
     const hard = this.waveHardness();
     this.time.delayedCall(wave.delay || 1000, () => {
       // A wave can announce something new ("JETS!"); otherwise the last wave says so.
       if (wave.say && !this.over) { this.fx.banner(wave.say, '#ffd400'); SB.Sound.play('alert'); }
       else if (last && waves.length > 1 && !this.over) { this.fx.banner('LAST WAVE!', '#ff8c42'); SB.Sound.play('alert'); }
-      wave.enemies.forEach((e, i) => {
+      list.forEach((e, i) => {
         this.time.delayedCall(i * (wave.gap || 350), () => {
           if (this.over) return;
           this.enemies.push(SB.ENEMIES[e.type].air
@@ -221,6 +222,28 @@ SB.PlayScene = class extends Phaser.Scene {
         });
       });
     });
+  }
+
+  // Foot-soldier levels get bigger waves: each wave gets about half again as many enemies.
+  // Each extra one comes out from the same cover as a listed one and takes a post beside it.
+  waveList(wave) {
+    const list = wave.enemies.slice();
+    if (this.level.vehicle) return list;
+    const extra = Math.min(6, Math.ceil(list.length * 0.5));
+    for (let k = 0; k < extra; k++) {
+      const src = wave.enemies[k % wave.enemies.length];
+      if (!src.from || !src.to) continue;
+      const along = Math.atan2(src.to[1] - src.from[1], src.to[0] - src.from[0]);
+      let to = null;
+      for (const d of [95, -95, 150, -150, 60, -60]) {
+        const side = along + Math.PI / 2;
+        const x = src.to[0] + Math.cos(side) * d, y = src.to[1] + Math.sin(side) * d;
+        if (SB.openSpot(this, x, y, 45)) { to = [Math.round(x), Math.round(y)]; break; }
+      }
+      if (!to) continue;
+      list.splice(Math.min(list.length, 2 * k + 1), 0, { type: src.type, from: src.from, to });
+    }
+    return list;
   }
 
   // 0 for the first wave; rises through the level up to a cap that is higher in later
