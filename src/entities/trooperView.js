@@ -43,7 +43,7 @@ SB.TrooperView = class {
   // Walking: the cycle advances with the distance covered (the bob is drawn into the frames).
   step(dt, speed) {
     this.moving = speed > 25;
-    if (this.moving) this.phase = (this.phase + (speed * dt) / 1000 / SB.TROOPER.cycle) % 1;
+    if (this.moving) this.phase = (this.phase + (dt / 1000) * Math.min(speed / SB.TROOPER.cycle, SB.TROOPER.maxCadence)) % 1;
     this.frame();
   }
 

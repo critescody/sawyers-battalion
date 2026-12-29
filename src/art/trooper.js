@@ -8,7 +8,8 @@ SB.TROOPER = {
   cellW: 100, cellH: 128, footX: 50, footY: 100,
   pitch: 0.5,                   // camera tilt from level (radians)
   dirs: 8, walk: 6, cols: 8,
-  cycle: 62,                    // ground covered by one full walk cycle (two steps), px
+  cycle: 100,                   // ground covered by one full walk cycle (two steps), px
+  maxCadence: 1.4,              // at most this many walk cycles a second, however fast he goes
   // Weapon tip in rig units (u, s, z), per weapon.
   muzzle: { rifle: [43, 5, 60], bazooka: [28, 10, 72], flamer: [37, 5, 58], none: [20, 0, 62] }
 };
@@ -46,7 +47,7 @@ SB.Trooper = {
     const cap = (a, b, r, col, bias) => parts.push({ k: 'cap', a, b, r, col, bias: bias || 0 });
     const ball = (p, r, col, bias) => parts.push({ k: 'ball', p, r, col, bias: bias || 0 });
     const W = walk !== null, p = W ? walk : 0, TAU = Math.PI * 2;
-    const stride = 12;                                   // half a step, forward and back of the hips
+    const stride = 13;                                   // half a step, forward and back of the hips
 
     // Hips dip as each foot lands and rise over the planted leg; the body leans into the walk
     // and shifts a little over the planted foot.
