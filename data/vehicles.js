@@ -1,4 +1,4 @@
-﻿// Vehicles, used only in special levels (a level with `vehicle: '<id>'`).
+// Vehicles, used only in special levels (a level with `vehicle: '<id>'`).
 // Times in ms, speeds in px/s, turn rates in rad/s. `gun` uses the same fields as SB.WEAPONS.
 SB.VEHICLES = {
   tank: {
@@ -45,6 +45,28 @@ SB.VEHICLES = {
       twin: 16,           // two guns, one on each wing
       assistRange: 620,
       assistAngle: 0.5
+    }
+  },
+  boat: {
+    hpBonus: 4,
+    speed: 290,
+    accel: 0.05,          // share of the way to the stick's speed each frame: it glides
+    turnRate: 5,
+    bodyRadius: 36,
+    boat: true,           // floats: blocked by cover, deck gun turns to aim
+    invulnMs: 900,
+    gun: {
+      kind: 'bullet',
+      bullet: 'shell',
+      pool: 30,
+      fireRate: 230,
+      tapRate: 160,
+      bulletSpeed: 900,
+      range: 700,
+      damage: 1,
+      muzzle: 40,
+      assistRange: 680,
+      assistAngle: 0.6
     }
   }
 };

@@ -93,15 +93,17 @@ SB.Progress = {
   },
   // Open if already played, or the nearest earlier level that exists has been finished.
   // (Levels not built yet are skipped, so a missing level never blocks the ones after it.)
+  // A shortcut level (playable early from the title screen) only counts once the map reaches it,
+  // so winning it early doesn't open the levels after it.
   levelUnlocked(save, id) {
     const i = SB.LEVEL_ORDER.indexOf(id);
     if (i < 0 || !this.levelBuilt(id)) return false;
-    if (save.levels[id] && save.levels[id].stars > 0) return true;
+    if (save.levels[id] && save.levels[id].stars > 0 && !SB.LEVELS[id].shortcut) return true;
     for (let j = i - 1; j >= 0; j--) {
       const prevId = SB.LEVEL_ORDER[j];
       if (!this.levelBuilt(prevId)) continue;
       const prev = save.levels[prevId];
-      return !!(prev && prev.stars > 0);
+      return !!(prev && prev.stars > 0) && this.levelUnlocked(save, prevId);
     }
     return true;
   },

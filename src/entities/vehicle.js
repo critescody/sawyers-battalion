@@ -2,6 +2,7 @@
 // (sprite, hp, maxHp, dead, facing, update, sync, hurt, heal), driven by SB.VEHICLES data.
 // Tank: drives where the stick points, turret turns to fire, crushes soldiers and sandcastles.
 // Plane: always flying forward, steers toward the stick, passes over everything, twin guns.
+// Boat: glides where the stick points (speeds up and slows down gently), deck gun turns to fire.
 SB.Vehicle = class {
   constructor(scene, x, y, id, rank) {
     const d = SB.VEHICLES[id];
@@ -11,6 +12,7 @@ SB.Vehicle = class {
     this.weapon = d.gun;
     this.flying = !!d.flying;
     this.crush = !!d.crush;
+    this.boat = !!d.boat;
     this.facing = 0;
     this.heading = 0;
     this.lastShot = -99999;
@@ -32,6 +34,15 @@ SB.Vehicle = class {
       this.turret = scene.add.image(0, 0, SB.colourKey('tank_turret', col)).setOrigin(T.turretPivotX / T.turretW, 0.5);
       this.parts = [this.hull, this.turret];
       this.c = scene.add.container(x, y, [this.shadow, this.hull, this.turret]);
+    } else if (this.boat) {
+      const col = SB.myColour(), T = SB.TURRETS.s;
+      this.shadow = scene.add.image(6, 9, 'boat_sh').setAlpha(0.2);
+      this.hull = scene.add.image(0, 0, 'boat_' + col);
+      this.turret = scene.add.image(0, 0, 'turret_s_' + col).setOrigin(T.px / T.w, 0.5).setScale(1.15);
+      this.parts = [this.hull, this.turret];
+      this.c = scene.add.container(x, y, [this.shadow, this.hull, this.turret]);
+      this.vx = 0; this.vy = 0;
+      this.nextWake = 0;
     } else {
       this.shadow = scene.add.image(0, 0, 'plane_shadow');
       this.body = scene.add.image(0, -d.height, SB.colourKey('plane'));
@@ -64,6 +75,16 @@ SB.Vehicle = class {
       this.speedNow += (target - this.speedNow) * 0.05;
       this.scene.physics.velocityFromRotation(this.heading, this.speedNow, s.body.velocity);
       this.facing = this.heading;
+    } else if (this.boat) {
+      // Glide: the boat's speed eases toward where the stick points; the bow follows the way it moves.
+      const k = 1 - Math.pow(1 - d.accel, dt * 60);
+      const tx = mag > 0.1 ? c.x / Math.max(mag, 1) * d.speed : 0, ty = mag > 0.1 ? c.y / Math.max(mag, 1) * d.speed : 0;
+      this.vx += (tx - this.vx) * k;
+      this.vy += (ty - this.vy) * k;
+      s.body.setVelocity(this.vx, this.vy);
+      if (Math.hypot(this.vx, this.vy) > 30) this.heading = Phaser.Math.Angle.RotateTo(this.heading, Math.atan2(this.vy, this.vx), d.turnRate * dt);
+      if (mag > 0.1) this.facing = Math.atan2(c.y, c.x);
+      this.turret.rotation = Phaser.Math.Angle.RotateTo(this.turret.rotation, this.facing, 0.2);
     } else {
       if (mag > 0.1) {
         const want = Math.atan2(c.y, c.x);
@@ -112,6 +133,19 @@ SB.Vehicle = class {
       const nose = SB.PLANE.w / 2 - 2;
       this.prop.setPosition(Math.cos(h) * nose, -d.height + Math.sin(h) * nose).setRotation(h);
       this.prop.scaleY = 0.4 + 0.6 * Math.abs(Math.sin(this.scene.time.now / 18));   // spinning blur
+    } else if (this.boat) {
+      const h = this.heading, now = this.scene.time.now, u = SB.SHIPS.gunboat.guns[0][0];
+      this.c.setDepth(SB.DEPTH.unit + s.y / 1000);
+      this.hull.rotation = this.shadow.rotation = h;
+      this.hull.y = Math.sin(now / 280) * 1.5;                                   // bobbing on the water
+      this.turret.setPosition(Math.cos(h) * u, this.hull.y + Math.sin(h) * u);
+      // Foam behind the stern while moving.
+      const sp = Math.hypot(this.vx, this.vy);
+      if (sp > 60 && now >= this.nextWake && this.scene.wake) {
+        this.nextWake = now + 70;
+        const back = SB.SHIPS.gunboat.w / 2 - 6;
+        this.scene.wake.puff(s.x - Math.cos(h) * back, s.y - Math.sin(h) * back, 0.9);
+      }
     } else {
       this.c.setDepth(SB.DEPTH.unit + s.y / 1000);
       this.hull.rotation = this.heading;
@@ -140,7 +174,7 @@ SB.Vehicle = class {
     const s = this.sprite;
     const pool = this.scene.playerBullets;
     const fx = this.scene.fx;
-    SB.Sound.play(this.flying ? 'shot' : 'cannon');
+    SB.Sound.play(this.flying || this.boat ? 'shot' : 'cannon');
     if (this.flying) {
       // Guns point where the plane flies; assist only bends the bullets a little.
       const ang = this.heading + Phaser.Math.Clamp(Phaser.Math.Angle.Wrap(this.aimAngle(targets) - this.heading), -0.15, 0.15);
@@ -151,6 +185,14 @@ SB.Vehicle = class {
         pool.fire(gx, gy, ang, w.bulletSpeed, w.range, w.damage);
         fx.muzzleFlash(gx, gy - h, ang);
       }
+    } else if (this.boat) {
+      const ang = this.aimAngle(targets);
+      this.turret.rotation = ang;
+      const tx = s.x + this.turret.x, ty = s.y + this.turret.y;
+      const gx = tx + Math.cos(ang) * w.muzzle, gy = ty + Math.sin(ang) * w.muzzle;
+      pool.fire(gx, gy, ang, w.bulletSpeed, w.range, w.damage);
+      fx.muzzleFlash(gx, gy, ang);
+      this.scene.tweens.add({ targets: this.turret, scale: { from: 1.0, to: 1.15 }, duration: 120, ease: 'Quad.easeOut' });
     } else {
       const ang = this.aimAngle(targets);
       this.turret.rotation = ang;
@@ -192,7 +234,11 @@ SB.Vehicle = class {
     scene.tweens.killTweensOf(this.parts);
     for (const p of this.parts) p.setAlpha(1).setTint(0x777777);
     SB.Sound.play('lose');
-    if (this.flying) {
+    if (this.boat) {
+      // Bursts, then sinks out of sight.
+      fx.explosion(s.x, s.y, 100);
+      scene.tweens.add({ targets: this.c, scale: 0.75, alpha: 0, angle: 25, delay: 300, duration: 900, ease: 'Quad.easeIn' });
+    } else if (this.flying) {
       // Spirals down onto its shadow, then bursts into confetti.
       scene.tweens.add({ targets: this.body, y: 0, angle: '+=540', scale: 0.6, duration: 900, ease: 'Quad.easeIn' });
       this.prop.setVisible(false);

@@ -52,14 +52,19 @@ SB.PROPS = {
   boulderM:   { shape: 'circle', r: 115 },
   boulderS:   { shape: 'circle', r: 85 },
   slab:       { shape: 'rect', w: 320, h: 130 },
-  pine:       { shape: 'circle', r: 90 }
+  pine:       { shape: 'circle', r: 90 },
+  // bathtub (art in src/art/naval.js)
+  duck:       { shape: 'circle', r: 95 },
+  soap:       { shape: 'rect', w: 240, h: 130 },
+  sponge:     { shape: 'rect', w: 260, h: 160 }
 };
 
 SB.DECOR = {
   placemat: { w: 720, h: 520 },
   plate:    { w: 340, h: 340 },
   spoon:    { w: 300, h: 70 },
-  sock:     { w: 260, h: 110 }
+  sock:     { w: 260, h: 110 },
+  foam:     { w: 320, h: 220 }
 };
 
 // Tileable floor textures (drawn in src/art/props.js) and the colour of the level's edge.

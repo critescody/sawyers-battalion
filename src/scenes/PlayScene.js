@@ -26,13 +26,17 @@ SB.PlayScene = class extends Phaser.Scene {
       height: this.vehicle ? (this.vehicle.flying ? this.vehicle.height : 0) : undefined,
       onExpire: w.kind === 'rocket' ? (b) => this.explode(b.body.center.x, b.body.center.y, w.blast) : null
     });
-    this.enemyBullets = new SB.BulletPool(this, 'ebullet', 30);
+    this.enemyBullets = new SB.BulletPool(this, 'ebullet', 60);
     this.enemyRockets = new SB.BulletPool(this, 'rocket_tan', 8, {
       onExpire: (b) => this.enemyBlast(b.body.center.x, b.body.center.y, b.blast)
     });
     // Enemy aircraft (plane levels) and their shots, which fly at plane height.
     this.airGroup = this.physics.add.group();
-    this.enemyAirBullets = new SB.BulletPool(this, 'ebullet', 90, { height: SB.VEHICLES.plane.height });
+    this.enemyAirBullets = new SB.BulletPool(this, 'ebullet', 90, { height: SB.PlayScene.airHeight(this) });
+    // Enemy ships (bathtub) and submarine torpedoes, which run along the water.
+    this.shipGroup = this.physics.add.group();
+    this.torpedoes = new SB.BulletPool(this, 'torpedo', 12, { height: 0 });
+    this.wake = L.floor === 'water' ? new SB.Wake(this) : null;
     const rank = SB.Progress.rank(this.save);
     this.player = L.vehicle
       ? new SB.Vehicle(this, L.start[0], L.start[1], L.vehicle, rank)
@@ -149,6 +153,30 @@ SB.PlayScene = class extends Phaser.Scene {
       this.fx.burst(es.x, es.y - es.ctrl.height, 3);
       es.ctrl.hit(b.damage, b.rotation);
     });
+    // Shots hit a ship only on its long hull (and never a submarine under the water).
+    this.physics.add.overlap(this.playerBullets.group, this.shipGroup, (x, y) => {
+      const b = bullet(x, y), es = other(x, y);
+      if (!b.active || !es.ctrl.alive) return;
+      endShot(b);
+      this.fx.burst(b.x, b.y, 5);
+      es.ctrl.hit(b.damage);
+    }, (x, y) => {
+      const b = bullet(x, y), e = other(x, y).ctrl;
+      return b.active && e && e.alive && !e.hidden && e.contains(b.body.center.x, b.body.center.y, 4);
+    });
+    this.physics.add.overlap(this.player.sprite, this.torpedoes.group, (x, y) => {
+      const b = bullet(x, y);
+      if (!b.active) return;
+      this.torpedoes.kill(b);
+      this.fx.explosion(b.x, b.y, 60);
+      this.hurtPlayer(b.rotation);
+    });
+    this.physics.add.overlap(this.torpedoes.group, a.props, (x, y) => {
+      const b = bullet(x, y);
+      if (!b.active) return;
+      this.torpedoes.kill(b);
+      this.fx.burst(b.x, b.y, 12);
+    });
     this.physics.add.overlap(this.player.sprite, this.enemyAirBullets.group, (x, y) => {
       const b = bullet(x, y);
       if (!b.active) return;
@@ -216,9 +244,10 @@ SB.PlayScene = class extends Phaser.Scene {
       list.forEach((e, i) => {
         this.time.delayedCall(i * (wave.gap || 350), () => {
           if (this.over) return;
-          this.enemies.push(SB.ENEMIES[e.type].air
-            ? new SB.EnemyPlane(this, e.type, hard)
-            : new SB.Enemy(this, e.type, e.from, e.to, hard));
+          const def = SB.ENEMIES[e.type];
+          this.enemies.push(def.sea ? new SB.EnemyShip(this, e.type, hard)
+            : def.air ? new SB.EnemyPlane(this, e.type, hard)
+              : new SB.Enemy(this, e.type, e.from, e.to, hard));
         });
       });
     });
@@ -256,10 +285,16 @@ SB.PlayScene = class extends Phaser.Scene {
     return n > 1 ? cap * (this.waveIndex / (n - 1)) : 0;
   }
 
+  // An extra enemy joins the current wave (a plane off a carrier): the wave waits for it too.
+  addEnemy(e) {
+    this.enemies.push(e);
+    this.waveLeft++;
+  }
+
   onEnemyDown(enemy) {
     const s = enemy.sprite;
     this.enemies = this.enemies.filter((e) => e !== enemy);
-    const lift = enemy.air ? enemy.height : 40;
+    const lift = enemy.air ? enemy.height : enemy.sea ? 0 : 40;
     this.fx.burst(s.x, s.y - lift, 24);
     this.fx.popStar(s.x, s.y - lift - 50);
     this.fx.shake(90, 0.004);
@@ -389,22 +424,35 @@ SB.PlayScene = class extends Phaser.Scene {
     this.enemyBullets.update(time);
     this.enemyRockets.update(time);
     this.enemyAirBullets.update(time);
+    this.torpedoes.update(time);
+    if (this.wake) {
+      this.wake.update(time);
+      // Torpedoes leave a line of bubbles.
+      if ((this.wakeTick = (this.wakeTick || 0) + 1) % 4 === 0) {
+        for (const t of this.torpedoes.group.getChildren()) if (t.active) this.wake.puff(t.x - Math.cos(t.rotation) * 22, t.y - Math.sin(t.rotation) * 22, 0.7);
+      }
+    }
     const f = this.arena.flag;
     this.hud.pointAt(this.flagUp && !this.over ? f.x : null, f.y);
-    if (this.player.flying) this.pointAtPlanes();
+    if (this.player.flying || this.player.boat) this.pointAtPlanes();
   }
 
-  // Dogfights roam: when no enemy plane is on screen, a red arrow points to the nearest one.
+  // Dogfights and sea battles roam: when no enemy is on screen, a red arrow points to the nearest one.
   pointAtPlanes() {
     const view = this.cameras.main.worldView, p = this.player.sprite;
     let best = null, bestD = Infinity, seen = false;
     for (const e of this.enemies) {
       if (!e.alive || e.hidden) continue;
       const s = e.sprite;
-      if (view.contains(s.x, s.y - e.height)) { seen = true; break; }
+      if (view.contains(s.x, s.y - (e.height || 0))) { seen = true; break; }
       const dd = Phaser.Math.Distance.Between(p.x, p.y, s.x, s.y);
       if (dd < bestD) { bestD = dd; best = s; }
     }
     this.hud.pointEnemy(!seen && best && !this.over ? best.x : null, best ? best.y : 0);
   }
+};
+
+// How high enemy planes fly: lower over the bath, so the boat's shots and theirs line up better.
+SB.PlayScene.airHeight = function (scene) {
+  return scene.level && scene.level.floor === 'water' ? 44 : SB.VEHICLES.plane.height;
 };

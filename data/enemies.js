@@ -95,5 +95,46 @@ SB.ENEMIES = {
     spread: 3,            // a fan of shots
     ring: 10,             // every third volley: a ring of this many slow shots
     bulletSpeed: 230, range: 760
+  },
+
+  // ----- the bathtub fleet (src/entities/enemyShip.js; pictures in src/art/naval.js) -----
+  // circle: sails round you side-on; after a "!" its guns fire (burst from the bow, or one shot per turret).
+  patrol: {
+    behaviour: 'circle', sea: 'patrol', colour: 'tan',
+    hp: 2, speed: 200, turnRate: 1.8, orbit: 400,
+    aimTime: 1000, burst: 2, burstGap: 220,
+    cooldownMin: 4600, cooldownMax: 6400, firstShotDelay: 2600,
+    bulletSpeed: 270, range: 540
+  },
+  destroyer: {
+    behaviour: 'circle', sea: 'destroyer', colour: 'tan',
+    hp: 6, speed: 135, turnRate: 0.9, orbit: 470,
+    aimTime: 1100, spread: 1,
+    cooldownMin: 4600, cooldownMax: 5800, firstShotDelay: 2600,
+    bulletSpeed: 270, range: 620
+  },
+  // sub: sails hidden under the water, comes up near you ("!"), fires a slow torpedo, then dives.
+  sub: {
+    behaviour: 'sub', sea: 'sub', colour: 'tan',
+    hp: 3, speed: 160, turnRate: 1.4,
+    underMin: 2800, underMax: 4000, upTime: 2800, aimTime: 900,
+    torpedoSpeed: 250, range: 950
+  },
+  // carrier: slow and tough; launches planes and has two small guns.
+  carrier: {
+    behaviour: 'circle', sea: 'carrier', colour: 'tan',
+    hp: 14, speed: 80, turnRate: 0.5, orbit: 620,
+    aimTime: 1100, spread: 1,
+    cooldownMin: 4400, cooldownMax: 5600, firstShotDelay: 2800,
+    bulletSpeed: 270, range: 620,
+    launchFirst: 2500, launchEvery: 7000, planes: ['biplane', 'fighter'], maxPlanes: 4, planesAtOnce: 2
+  },
+  battleship: {
+    behaviour: 'circle', sea: 'battleship', colour: 'tan', boss: true,
+    hp: 40, speed: 75, turnRate: 0.45, orbit: 560,
+    aimTime: 1300, spread: 2,
+    cooldownMin: 4200, cooldownMax: 5000, firstShotDelay: 2600,
+    bulletSpeed: 250, range: 720,
+    lob: 4                // every third volley: this many big shells land on red circles round you
   }
 };

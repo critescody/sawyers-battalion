@@ -52,6 +52,15 @@ SB.TitleScene = class extends Phaser.Scene {
     }).setDepth(50);
     SB.UI.text(this, w / 2 - 240, h * 0.76 + 84, 'COLOR', 36).setDepth(50);
 
+    // Shortcut to the boat level until the map gets there.
+    if (!SB.Progress.levelUnlocked(save, 'bath_boat')) {
+      new SB.Button(this, w / 2 + 240, h * 0.76, {
+        icon: SB.colourKey('icon_boat', save.colour), iconScale: 1.1, size: 120, color: 0x2e7dd7,
+        onTap: () => SB.UI.fadeTo(this, 'Play', { level: 'bath_boat' })
+      }).setDepth(50);
+      SB.UI.text(this, w / 2 + 240, h * 0.76 + 84, 'BOATS', 36).setDepth(50);
+    }
+
     this.add.text(w - 12, h - 8, 'v' + SB.VERSION, {
       fontFamily: SB.FONT, fontSize: '20px', color: '#ffffff', stroke: '#000000', strokeThickness: 4
     }).setOrigin(1, 1).setAlpha(0.6);

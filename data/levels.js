@@ -1,4 +1,4 @@
-﻿// Play order and map placement are in data/map.js.
+// Play order and map placement are in data/map.js.
 // Each wave starts `delay` ms after the previous one is cleared.
 // Enemies pop out at `from` (behind cover) and run to `to` (their post).
 SB.LEVELS = {
@@ -279,6 +279,51 @@ SB.LEVELS = {
         {type: 'runner', from: [4686, 499], to: [4538, 602]},
         {type: 'bazooka', from: [4673, 1695], to: [4574, 1570]}
       ] }
+    ]
+  },
+
+  bath_boat: {
+    name: 'Bathtub Battle',
+    vehicle: 'boat',
+    shortcut: true,           // playable from the title screen before the map reaches it
+    width: 5600,
+    height: 2400,
+    floor: 'water',
+    start: [300, 1200],
+    flag: [5300, 1200],
+    decor: [
+      {kind: 'foam', x: 900, y: 420},
+      {kind: 'foam', x: 2300, y: 2000},
+      {kind: 'foam', x: 3500, y: 380},
+      {kind: 'foam', x: 4700, y: 1980}
+    ],
+    props: [
+      {kind: 'duck', x: 700, y: 1750},
+      {kind: 'soap', x: 1250, y: 700},
+      {kind: 'sponge', x: 1500, y: 1650},
+      {kind: 'duck', x: 2150, y: 450},
+      {kind: 'duck', x: 2500, y: 1250},
+      {kind: 'soap', x: 3050, y: 1900},
+      {kind: 'sponge', x: 3200, y: 750},
+      {kind: 'duck', x: 3850, y: 1450},
+      {kind: 'soap', x: 4450, y: 600},
+      {kind: 'duck', x: 4600, y: 1500},
+      {kind: 'sponge', x: 5100, y: 2000}
+    ],
+    targets: [[1050, 1950], [2700, 380], [3600, 2100], [4950, 420]],
+    pickups: [
+      {kind: 'heart', x: 1900, y: 1150},
+      {kind: 'heart', x: 3500, y: 1150},
+      {kind: 'heart', x: 4300, y: 2100}
+    ],
+    // Sea battle: ships come in from off screen (no from/to). One new kind per wave.
+    hardness: 0.2,
+    waves: [
+      { delay: 1500, gap: 900, say: 'PATROL BOATS!', enemies: [{type: 'patrol'}, {type: 'patrol'}, {type: 'patrol'}, {type: 'patrol'}, {type: 'patrol'}, {type: 'patrol'}] },
+      { delay: 2200, gap: 900, say: 'DESTROYERS!', enemies: [{type: 'destroyer'}, {type: 'patrol'}, {type: 'patrol'}, {type: 'destroyer'}, {type: 'patrol'}, {type: 'patrol'}, {type: 'patrol'}] },
+      { delay: 2200, gap: 900, say: 'SUBMARINES!', enemies: [{type: 'sub'}, {type: 'patrol'}, {type: 'sub'}, {type: 'destroyer'}, {type: 'patrol'}, {type: 'sub'}, {type: 'patrol'}] },
+      { delay: 2200, gap: 1000, say: 'AIRCRAFT CARRIER!', enemies: [{type: 'carrier'}, {type: 'patrol'}, {type: 'destroyer'}, {type: 'sub'}, {type: 'patrol'}, {type: 'patrol'}] },
+      { delay: 2500, gap: 1400, say: 'BATTLESHIP!', enemies: [{type: 'battleship'}, {type: 'patrol'}, {type: 'sub'}, {type: 'destroyer'}, {type: 'patrol'}] }
     ]
   },
 

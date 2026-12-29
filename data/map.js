@@ -4,6 +4,7 @@
 SB.ROOMS = [
   { name: 'KITCHEN',  floor: 0xe8e2d0, tile: 0xd2c9b0 },
   { name: 'BACKYARD', floor: 0x6dbb4a, tile: 0x5aa83c },
+  { name: 'BATHROOM', floor: 0x8fd3ea, tile: 0xeaf6fb },
   { name: 'BEDROOM',  floor: 0x7a5aa6, tile: 0x6a4b94 },
   { name: 'GARDEN',   floor: 0x4f8a34, tile: 0x5c9a3e, outside: true }
 ];
@@ -13,12 +14,13 @@ SB.MAP = [
   { id: 'kitchen2', room: 0 },
   { id: 'sandbox1', room: 1 },
   { id: 'sandbox_tank', room: 1, special: true, icon: 'icon_tank' },
-  { id: 'bed1', room: 2 },
-  { id: 'bed_plane', room: 2, special: true, icon: 'icon_plane' },
-  { id: 'garden_jungle', room: 3 },
-  { id: 'garden_forest', room: 3 },
-  { id: 'garden_desert', room: 3 },
-  { id: 'garden_mountain', room: 3 }
+  { id: 'bath_boat', room: 2, special: true, icon: 'icon_boat' },
+  { id: 'bed1', room: 3 },
+  { id: 'bed_plane', room: 3, special: true, icon: 'icon_plane' },
+  { id: 'garden_jungle', room: 4 },
+  { id: 'garden_forest', room: 4 },
+  { id: 'garden_desert', room: 4 },
+  { id: 'garden_mountain', room: 4 }
 ];
 
 SB.LEVEL_ORDER = SB.MAP.map((m) => m.id);

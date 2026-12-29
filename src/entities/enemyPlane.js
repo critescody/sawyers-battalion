@@ -7,7 +7,8 @@
 //           (streaks across through your spot, one burst) -> rest ...
 // bomber:   lumbers round you; gunners fire after a "!" (the boss: fans of shots and rings).
 SB.EnemyPlane = class {
-  constructor(scene, type, hard) {
+  // from (optional): { x, y, heading } to take off from a carrier's deck instead of flying in.
+  constructor(scene, type, hard, from) {
     const d = SB.Enemy.toughen(SB.ENEMIES[type], hard || 0);
     const A = SB.AIRCRAFT[d.air];
     this.scene = scene;
@@ -17,9 +18,10 @@ SB.EnemyPlane = class {
     this.alive = true;
     this.air = true;
     this.hidden = false;
-    this.height = SB.VEHICLES.plane.height + (d.boss ? 30 : 0);
+    // Over the bath, where the player is on the water, planes fly lower so shots line up better.
+    this.height = SB.PlayScene.airHeight(scene) + (d.boss ? 30 : 0);
 
-    const [x, y] = this.spawnPoint();
+    const [x, y] = from ? [from.x, from.y] : this.spawnPoint();
     const s = scene.physics.add.image(x, y, 'base_tan').setVisible(false);
     scene.airGroup.add(s);
     const r = d.bodyRadius;
@@ -27,7 +29,7 @@ SB.EnemyPlane = class {
     s.ctrl = this;
     this.sprite = s;
     const p = scene.player.sprite;
-    this.heading = Math.atan2(p.y - y, p.x - x);
+    this.heading = from ? from.heading : Math.atan2(p.y - y, p.x - x);
     this.bank = 0;
 
     this.shadow = scene.add.image(0, 0, 'air_' + d.air + '_sh').setAlpha(0.28);
@@ -49,6 +51,12 @@ SB.EnemyPlane = class {
       this.rest(now, SB.rand(200, 1400));
     }
     if (d.boss) scene.hud.setBoss(1);
+    if (from) {
+      // Climbs off the deck.
+      const top = this.height;
+      this.height = 4;
+      scene.tweens.add({ targets: this, height: top, duration: 900, ease: 'Quad.easeOut' });
+    }
     this.sync(0);
   }
 
@@ -221,6 +229,7 @@ SB.EnemyPlane = class {
     if (!this.alive) return;
     const s = this.sprite, h = this.heading, k = this.def.scale;
     this.c.setPosition(s.x, s.y);
+    this.body.y = -this.height;
     const sq = 1 - Math.min(0.35, Math.abs(this.bank) * 0.35);   // roll into turns
     this.body.setRotation(h).setScale(k, k * sq);
     this.shadow.setRotation(h).setScale(k, k * sq);
