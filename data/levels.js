@@ -1,4 +1,4 @@
-// Play order and map placement are in data/map.js.
+﻿// Play order and map placement are in data/map.js.
 // Each wave starts `delay` ms after the previous one is cleared.
 // Enemies pop out at `from` (behind cover) and run to `to` (their post).
 SB.LEVELS = {
@@ -335,43 +335,14 @@ SB.LEVELS = {
       {kind: 'heart', x: 3599, y: 2007},
       {kind: 'heart', x: 4363, y: 749}
     ],
+    // Dogfight: enemy aircraft come in from off screen (no from/to). One new kind per wave.
+    hardness: 0.2,
     waves: [
-      { delay: 900, enemies: [
-        {type: 'rifleman', from: [1175, 533], to: [1103, 625]},
-        {type: 'rifleman', from: [1904, 1318], to: [1706, 1411]},
-        {type: 'rifleman', from: [1562, 2259], to: [1436, 2153]},
-        {type: 'rifleman', from: [1903, 1318], to: [1842, 1359]},
-        {type: 'rifleman', from: [2304, 1886], to: [2244, 1977]},
-        {type: 'bazooka', from: [2359, 1213], to: [2228, 1302]},
-        {type: 'rifleman', from: [1815, 1891], to: [1727, 2011]},
-        {type: 'rifleman', from: [3356, 1898], to: [3220, 2000]}
-      ] },
-      { delay: 1800, enemies: [
-        {type: 'bazooka', from: [2895, 1539], to: [2820, 1592]},
-        {type: 'rifleman', from: [3514, 1143], to: [3439, 1265]},
-        {type: 'rifleman', from: [3390, 2186], to: [3244, 2051]},
-        {type: 'rifleman', from: [3565, 593], to: [3402, 720]},
-        {type: 'bazooka', from: [3618, 593], to: [3517, 672]},
-        {type: 'rifleman', from: [4199, 1282], to: [4126, 1369]},
-        {type: 'rifleman', from: [3559, 1143], to: [3396, 1240]},
-        {type: 'bazooka', from: [4205, 2172], to: [4098, 2258]},
-        {type: 'rifleman', from: [4103, 571], to: [4025, 624]},
-        {type: 'rifleman', from: [5196, 578], to: [5015, 625]}
-      ] },
-      { delay: 1800, enemies: [
-        {type: 'rifleman', from: [4727, 1669], to: [4612, 1753]},
-        {type: 'bazooka', from: [4671, 2089], to: [4609, 2222]},
-        {type: 'rifleman', from: [5114, 1693], to: [5045, 1767]},
-        {type: 'rifleman', from: [5089, 2216], to: [4970, 2110]},
-        {type: 'bazooka', from: [4671, 1004], to: [4519, 1081]},
-        {type: 'bazooka', from: [5733, 460], to: [5568, 512]},
-        {type: 'rifleman', from: [5775, 1087], to: [5713, 1134]},
-        {type: 'bazooka', from: [5662, 460], to: [5589, 593]},
-        {type: 'rifleman', from: [5836, 1087], to: [5676, 1155]},
-        {type: 'rifleman', from: [5709, 460], to: [5647, 599]},
-        {type: 'bazooka', from: [5784, 1087], to: [5616, 1205]},
-        {type: 'rifleman', from: [5720, 460], to: [5548, 541]}
-      ] }
+      { delay: 1500, gap: 900, say: 'ENEMY PLANES!', enemies: [{type: 'biplane'}, {type: 'biplane'}, {type: 'biplane'}, {type: 'biplane'}, {type: 'biplane'}] },
+      { delay: 2200, gap: 800, say: 'FIGHTERS!', enemies: [{type: 'fighter'}, {type: 'biplane'}, {type: 'fighter'}, {type: 'biplane'}, {type: 'fighter'}, {type: 'biplane'}, {type: 'fighter'}] },
+      { delay: 2200, gap: 800, say: 'JETS!', enemies: [{type: 'jet'}, {type: 'fighter'}, {type: 'biplane'}, {type: 'fighter'}, {type: 'jet'}, {type: 'biplane'}, {type: 'fighter'}, {type: 'biplane'}] },
+      { delay: 2200, gap: 900, say: 'BOMBERS!', enemies: [{type: 'bomber'}, {type: 'fighter'}, {type: 'biplane'}, {type: 'fighter'}, {type: 'bomber'}, {type: 'jet'}, {type: 'fighter'}, {type: 'biplane'}] },
+      { delay: 2500, gap: 1400, say: 'BIG BOMBER!', enemies: [{type: 'bossBomber'}, {type: 'fighter'}, {type: 'biplane'}, {type: 'biplane'}, {type: 'fighter'}, {type: 'biplane'}] }
     ]
   },
 

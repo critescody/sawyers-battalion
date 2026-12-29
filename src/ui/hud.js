@@ -1,4 +1,4 @@
-﻿// In-play HUD: hearts, bonus-target counter, wave counter, flag arrow, pause button, version.
+// In-play HUD: hearts, bonus-target counter, wave counter, flag arrow, pause button, version.
 SB.Hud = class {
   constructor(scene, maxHp, targetCount, onPause) {
     this.scene = scene;
@@ -27,6 +27,7 @@ SB.Hud = class {
 
     this.arrow = fixed(scene.add.image(0, 0, 'arrow').setVisible(false));
     scene.tweens.add({ targets: this.arrow, scale: 1.25, duration: 350, yoyo: true, repeat: -1 });
+    this.enemyArrow = fixed(scene.add.image(0, 0, 'arrow').setVisible(false).setTint(0xff6a5a).setScale(0.8));
 
     this.onResize = (size) => this.layout(size.width, size.height);
     scene.scale.on('resize', this.onResize);
@@ -67,12 +68,36 @@ SB.Hud = class {
     }
   }
 
+  // Boss health bar across the top: frac 0..1, or null to take it away.
+  setBoss(frac) {
+    const scene = this.scene, w = scene.scale.width;
+    if (frac === null) { if (this.boss) { this.boss.destroy(); this.boss = null; } return; }
+    if (!this.boss) {
+      const bw = Math.min(520, w * 0.42);
+      const back = scene.add.rectangle(0, 0, bw + 10, 34, 0x000000, 0.75).setStrokeStyle(4, 0xffffff);
+      this.bossFill = scene.add.rectangle(-bw / 2, 0, bw, 24, 0xff4030).setOrigin(0, 0.5);
+      const label = scene.add.text(0, 0, 'BOSS', { fontFamily: SB.FONT, fontSize: '24px', color: '#ffffff', stroke: '#000000', strokeThickness: 5 }).setOrigin(0.5);
+      this.boss = scene.add.container(w / 2, 110, [back, this.bossFill, label]).setScrollFactor(0).setDepth(SB.DEPTH.hud);
+      this.bossW = bw;
+    }
+    this.bossFill.width = this.bossW * frac;
+  }
+
+  // A smaller red arrow at the screen edge toward the nearest enemy plane (null hides it).
+  pointEnemy(x, y) {
+    this.edgeArrow(this.enemyArrow, x, y);
+  }
+
   // Points an arrow at the edge of the screen toward an off-screen world point.
   pointAt(x, y) {
+    this.edgeArrow(this.arrow, x, y);
+  }
+
+  edgeArrow(arrow, x, y) {
     const cam = this.scene.cameras.main;
     const view = cam.worldView;
     if (x === null || view.contains(x, y)) {
-      this.arrow.setVisible(false);
+      arrow.setVisible(false);
       return;
     }
     const w = this.scene.scale.width, h = this.scene.scale.height;
@@ -81,6 +106,6 @@ SB.Hud = class {
     const m = 60;
     const dx = Math.cos(ang), dy = Math.sin(ang);
     const t = Math.min(Math.abs((cx - m) / (dx || 1e-6)), Math.abs((cy - m) / (dy || 1e-6)));
-    this.arrow.setVisible(true).setPosition(cx + dx * t, cy + dy * t).setRotation(ang);
+    arrow.setVisible(true).setPosition(cx + dx * t, cy + dy * t).setRotation(ang);
   }
 };

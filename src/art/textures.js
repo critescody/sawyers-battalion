@@ -143,5 +143,5 @@ SB.makeTextures = function (scene) {
   g.destroy();
   SB.makeSoldierTextures(scene);
   SB.makeUiTextures(scene);
-  SB.makePropTextures(scene); SB.makeVehicleTextures(scene); SB.makeGroundTextures(scene);
+  SB.makePropTextures(scene); SB.makeVehicleTextures(scene); SB.makeAircraftTextures(scene); SB.makeGroundTextures(scene);
 };

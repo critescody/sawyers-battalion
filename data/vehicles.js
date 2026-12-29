@@ -24,7 +24,7 @@ SB.VEHICLES = {
     }
   },
   plane: {
-    hpBonus: 2,
+    hpBonus: 3,
     speed: 330,           // full stick
     minSpeed: 170,        // it never stops: hands off, it keeps cruising
     turnRate: 4.2,

@@ -30,6 +30,9 @@ SB.PlayScene = class extends Phaser.Scene {
     this.enemyRockets = new SB.BulletPool(this, 'rocket_tan', 8, {
       onExpire: (b) => this.enemyBlast(b.body.center.x, b.body.center.y, b.blast)
     });
+    // Enemy aircraft (plane levels) and their shots, which fly at plane height.
+    this.airGroup = this.physics.add.group();
+    this.enemyAirBullets = new SB.BulletPool(this, 'ebullet', 90, { height: SB.VEHICLES.plane.height });
     const rank = SB.Progress.rank(this.save);
     this.player = L.vehicle
       ? new SB.Vehicle(this, L.start[0], L.start[1], L.vehicle, rank)
@@ -139,6 +142,20 @@ SB.PlayScene = class extends Phaser.Scene {
       }
     });
 
+    this.physics.add.overlap(this.playerBullets.group, this.airGroup, (x, y) => {
+      const b = bullet(x, y), es = other(x, y);
+      if (!b.active || !es.ctrl || !es.ctrl.alive) return;
+      endShot(b);
+      this.fx.burst(es.x, es.y - es.ctrl.height, 3);
+      es.ctrl.hit(b.damage, b.rotation);
+    });
+    this.physics.add.overlap(this.player.sprite, this.enemyAirBullets.group, (x, y) => {
+      const b = bullet(x, y);
+      if (!b.active) return;
+      this.enemyAirBullets.kill(b);
+      this.hurtPlayer(b.rotation);
+    });
+
     this.physics.add.overlap(this.playerBullets.group, a.targets, (x, y) => {
       const b = bullet(x, y), t = other(x, y);
       if (!b.active || t.hit) return;
@@ -192,10 +209,15 @@ SB.PlayScene = class extends Phaser.Scene {
     this.hud.setWave(this.waveIndex + 1, waves.length);
     const hard = this.waveHardness();
     this.time.delayedCall(wave.delay || 1000, () => {
-      if (last && waves.length > 1 && !this.over) { this.fx.banner('LAST WAVE!', '#ff8c42'); SB.Sound.play('alert'); }
+      // A wave can announce something new ("JETS!"); otherwise the last wave says so.
+      if (wave.say && !this.over) { this.fx.banner(wave.say, '#ffd400'); SB.Sound.play('alert'); }
+      else if (last && waves.length > 1 && !this.over) { this.fx.banner('LAST WAVE!', '#ff8c42'); SB.Sound.play('alert'); }
       wave.enemies.forEach((e, i) => {
-        this.time.delayedCall(i * 350, () => {
-          if (!this.over) this.enemies.push(new SB.Enemy(this, e.type, e.from, e.to, hard));
+        this.time.delayedCall(i * (wave.gap || 350), () => {
+          if (this.over) return;
+          this.enemies.push(SB.ENEMIES[e.type].air
+            ? new SB.EnemyPlane(this, e.type, hard)
+            : new SB.Enemy(this, e.type, e.from, e.to, hard));
         });
       });
     });
@@ -214,8 +236,9 @@ SB.PlayScene = class extends Phaser.Scene {
   onEnemyDown(enemy) {
     const s = enemy.sprite;
     this.enemies = this.enemies.filter((e) => e !== enemy);
-    this.fx.burst(s.x, s.y - 40, 24);
-    this.fx.popStar(s.x, s.y - 90);
+    const lift = enemy.air ? enemy.height : 40;
+    this.fx.burst(s.x, s.y - lift, 24);
+    this.fx.popStar(s.x, s.y - lift - 50);
     this.fx.shake(90, 0.004);
     this.save.knockdowns++;
     SB.Save.write(this.save);
@@ -333,7 +356,7 @@ SB.PlayScene = class extends Phaser.Scene {
 
   update(time) {
     const c = this.controls.read();
-    const targets = this.enemies.map((e) => e.sprite).concat(
+    const targets = this.enemies.filter((e) => !e.hidden).map((e) => e.sprite).concat(
       this.arena.targets.getChildren().filter((t) => !t.hit)
     );
     if (!this.over) this.player.update(time, c, targets);
@@ -342,7 +365,23 @@ SB.PlayScene = class extends Phaser.Scene {
     this.playerBullets.update(time);
     this.enemyBullets.update(time);
     this.enemyRockets.update(time);
+    this.enemyAirBullets.update(time);
     const f = this.arena.flag;
     this.hud.pointAt(this.flagUp && !this.over ? f.x : null, f.y);
+    if (this.player.flying) this.pointAtPlanes();
+  }
+
+  // Dogfights roam: when no enemy plane is on screen, a red arrow points to the nearest one.
+  pointAtPlanes() {
+    const view = this.cameras.main.worldView, p = this.player.sprite;
+    let best = null, bestD = Infinity, seen = false;
+    for (const e of this.enemies) {
+      if (!e.alive || e.hidden) continue;
+      const s = e.sprite;
+      if (view.contains(s.x, s.y - e.height)) { seen = true; break; }
+      const dd = Phaser.Math.Distance.Between(p.x, p.y, s.x, s.y);
+      if (dd < bestD) { bestD = dd; best = s; }
+    }
+    this.hud.pointEnemy(!seen && best && !this.over ? best.x : null, best ? best.y : 0);
   }
 };
